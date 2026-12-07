@@ -81,11 +81,7 @@
     },
     "extra": {
       "router": {},
-      "eas": {
-        "projectId": "bcf2c2c0-f6f9-4c45-b5aa-a96df804e4a1"
-      },
       "enableDevTools": true
-    },
-    "owner": "xdd123"
+    }
   }
 }

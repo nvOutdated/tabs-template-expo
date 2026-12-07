@@ -69,9 +69,10 @@
 
 ### 安装步骤
 
-1. 正常 clone install
-2. 需要登陆 eas (eas login)并打包基座 eas build -p all/android/ios --profile production/development
-3. 打包完成后即可正常使用 启动 `npx expo start`
+1. 正常 clone 并安装依赖 `npm install`
+2. 首次或原生配置变更后生成原生工程：`npm run prebuild`
+3. 本地调试运行：`npm run run:android`（iOS 需在 macOS 上执行 `npx expo prebuild` 和 `npx expo run:ios`）
+4. 本地打包 APK：`npm run build:android:release`（或 `npm run build:android:debug`）
 
 ## 项目结构
 

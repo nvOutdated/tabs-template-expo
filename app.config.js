@@ -1,13 +1,7 @@
-// app.config.ts
+// app.config.js
 module.exports = ({ config }) => {
-  const buildProfile = process.env.EAS_BUILD_PROFILE || 'development';
-
-  const getImagePath = (type) => {
-    const env = buildProfile === 'production' ? 'prod' : 'dev';
-    return `assets/images/${env}/${type}.png`;
-  };
-
-  const iconPath = getImagePath('icon');
+  const iconPath = 'assets/images/prod/icon.png';
+  const splashIconPath = 'assets/images/prod/splash-icon.png';
 
   return {
     ...config,
@@ -15,7 +9,7 @@ module.exports = ({ config }) => {
     icon: iconPath,
     android: {
       ...config.android,
-      package: process.env.ANDROID_PACKAGE_NAME || "com.xdd11.tabscomponentapp",
+      package: "com.xdd123.xddApp",
       adaptiveIcon: {
         foregroundImage: iconPath,
         backgroundColor: "#ffffff"
@@ -27,7 +21,7 @@ module.exports = ({ config }) => {
     },
     ios: {
       ...config.ios,
-      bundleIdentifier: process.env.IOS_BUNDLE_ID || "com.xdd11.tabscomponentapp",
+      bundleIdentifier: "com.xdd123.xddApp",
       infoPlist: {
         ...config.ios?.infoPlist,
         NSAppTransportSecurity: {
@@ -66,7 +60,7 @@ module.exports = ({ config }) => {
       [
         "expo-splash-screen",
         {
-          image: getImagePath('splash-icon'),
+          image: splashIconPath,
           imageWidth: 200,
           resizeMode: "contain",
           backgroundColor: "#ffffff"
