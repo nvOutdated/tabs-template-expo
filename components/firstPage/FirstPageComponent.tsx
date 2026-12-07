@@ -1,4 +1,4 @@
-import { useCurrentTheme } from '@/components/ui/gluestack-ui-provider/ThemeProvider';
+import { useCurrentTheme } from '@/components/ui/theme/ThemeProvider';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Dimensions, Platform, Pressable, ScrollView, Text, View } from 'react-native';

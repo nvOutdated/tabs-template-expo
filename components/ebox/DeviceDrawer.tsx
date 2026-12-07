@@ -1,6 +1,6 @@
-import { useCurrentTheme } from "@/components/ui/gluestack-ui-provider/ThemeProvider";
+import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
 import { ElectricItem, useEboxStore } from "@/store/eboxStore";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Dimensions,

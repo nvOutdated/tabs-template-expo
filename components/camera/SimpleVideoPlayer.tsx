@@ -1,5 +1,5 @@
 import { SimpleWebRTCManager } from '@/utils/SimpleWebRTCManager';
-import { MaterialIcons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { RTCView } from 'react-native-webrtc';

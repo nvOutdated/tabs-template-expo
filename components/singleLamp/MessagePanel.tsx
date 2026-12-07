@@ -1,5 +1,5 @@
-import { useCurrentTheme } from "@/components/ui/gluestack-ui-provider/ThemeProvider";
-import { Ionicons } from '@expo/vector-icons';
+import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
+import Ionicons from '@expo/vector-icons/Ionicons';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

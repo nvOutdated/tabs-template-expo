@@ -15,7 +15,7 @@
 - 🔒 安全存储功能
 - 🌐 WebRTC 支持
 - 📱 底部表单和模态框交互
-- 🎭 使用 @legendapp/motion 的自定义动画
+- 🎭 基于 React Native Animated 的轻量 Toast 反馈
 
 ## 技术栈
 
@@ -31,7 +31,6 @@
 
 - React Native Reanimated
 - React Native Gesture Handler
-- @legendapp/motion
 - @gorhom/bottom-sheet
 - React Native Gifted Charts
 - React Native Carousel

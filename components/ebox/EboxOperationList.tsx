@@ -2,7 +2,7 @@ import { light_central_detect_status, light_eleBox_ctrl_switch, smart_personal_m
 import { useCustomToast } from '@/components/public/UIComponents/ToastComponent';
 import PasswordModal from '@/components/ui/PasswordModal';
 import { DEVICE_STATUS, useEboxStore } from '@/store/eboxStore';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { FlashList } from '@shopify/flash-list';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';

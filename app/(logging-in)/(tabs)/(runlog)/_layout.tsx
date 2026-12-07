@@ -1,4 +1,4 @@
-import { useCurrentTheme } from "@/components/ui/gluestack-ui-provider/ThemeProvider";
+import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
 import { createMaterialTopTabNavigator, MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
 import { useMemo } from "react";
 import { Dimensions, StatusBar, Text, TouchableOpacity, View } from "react-native";

@@ -46,13 +46,9 @@ module.exports = ({ config }) => {
         {
           android: {
             enableProguardInReleaseBuilds: true,
-            enableShrinkResources: true,
-            enableR8: true,
-            jsEngine: "hermes",
-            usesCleartextTraffic: true,
-            networkSecurityConfig: {
-              cleartextTrafficPermitted: true
-            }
+            enableShrinkResourcesInReleaseBuilds: true,
+            enablePngCrunchInReleaseBuilds: true,
+            usesCleartextTraffic: true
           }
         }
       ],

@@ -2,7 +2,7 @@ import { AlarmBadge } from "@/components/runlog/AlarmBadge";
 import {
   useCurrentTheme,
   useTheme,
-} from "@/components/ui/gluestack-ui-provider/ThemeProvider";
+} from "@/components/ui/theme/ThemeProvider";
 import Feather from "@expo/vector-icons/Feather";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";

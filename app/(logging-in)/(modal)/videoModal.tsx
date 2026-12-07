@@ -1,9 +1,9 @@
 import VideoController from '@/components/camera/VideoController';
 import VideoPlayer from '@/components/camera/VideoPlayer';
 import { useCustomToast } from "@/components/public/UIComponents/ToastComponent";
-import { useTheme } from '@/components/ui/gluestack-ui-provider/ThemeProvider';
+import { useTheme } from '@/components/ui/theme/ThemeProvider';
 import { themeColors } from '@/constants/themeColors';
-import { MaterialIcons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';

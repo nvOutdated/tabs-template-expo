@@ -1,4 +1,4 @@
-import { useCurrentTheme } from '@/components/ui/gluestack-ui-provider/ThemeProvider';
+import { useCurrentTheme } from '@/components/ui/theme/ThemeProvider';
 import React from 'react';
 import { Dimensions, Text, View } from 'react-native';
 import { PieChart } from 'react-native-gifted-charts';

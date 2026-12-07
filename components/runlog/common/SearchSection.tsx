@@ -1,5 +1,5 @@
 import { transferDate } from "@/utils/date";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import React, { memo, useState } from "react";
 import {

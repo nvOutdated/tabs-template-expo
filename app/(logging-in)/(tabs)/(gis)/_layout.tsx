@@ -1,4 +1,4 @@
-import { useCurrentTheme } from "@/components/ui/gluestack-ui-provider/ThemeProvider";
+import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
 import { Slot } from "expo-router";
 import { View } from "react-native";
 export default function GisLayout() {

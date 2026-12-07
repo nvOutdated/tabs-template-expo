@@ -1,4 +1,4 @@
-import { LinearGradient } from "@/components/ui/linear-gradient";
+import { LinearGradient } from "expo-linear-gradient";
 import Icon from "@expo/vector-icons/FontAwesome";
 import { useEffect, useRef, useState } from "react";
 import {

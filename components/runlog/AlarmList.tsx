@@ -1,6 +1,6 @@
 import { useRunLogStore } from '@/store/runlogStore';
 import { AlarmMessage } from '@/types/runlog';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInLeft, FadeOutRight } from 'react-native-reanimated';

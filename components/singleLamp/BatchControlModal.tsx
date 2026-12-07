@@ -9,7 +9,7 @@ import {
 import { lightPole_devicectrl_sendSingleControlCmd } from "@/api/street/singleLampApi";
 import { showMessageModal } from "@/components/ui/MessageGlobalModal";
 import useLoadingStore from "@/store/loadingStore";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Slider from "@react-native-community/slider";
 import { useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";

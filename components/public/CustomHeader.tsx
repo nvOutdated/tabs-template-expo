@@ -1,4 +1,4 @@
-import { useTheme } from '@/components/ui/gluestack-ui-provider/ThemeProvider';
+import { useTheme } from '@/components/ui/theme/ThemeProvider';
 import { themeColors } from '@/constants/themeColors';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';

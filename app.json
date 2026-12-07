@@ -42,9 +42,6 @@
         "android.permission.ACCESS_FINE_LOCATION"
       ],
       "package": "com.xdd123.xddApp",
-      "enableProguardInReleaseBuilds": true,
-      "enableShrinkResources": true,
-      "enableR8": true,
       "usesCleartextTraffic": true,
       "jsEngine": "hermes",
       "enableHermes": true,
@@ -66,15 +63,7 @@
         }
       ],
       "expo-secure-store",
-      "@config-plugins/react-native-webrtc",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "usesCleartextTraffic": true
-          }
-        }
-      ]
+      "@config-plugins/react-native-webrtc"
     ],
     "experiments": {
       "typedRoutes": true

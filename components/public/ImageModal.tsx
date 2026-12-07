@@ -6,7 +6,7 @@ import { showMessageModal } from "@/components/ui/MessageGlobalModal";
 import { useAuthStore } from "@/store/autherStore";
 import { useGlobalStore } from "@/store/globalStateStore";
 import { getUserInfo } from "@/utils/useStorageState";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";

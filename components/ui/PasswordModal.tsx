@@ -1,5 +1,5 @@
-import { useCurrentTheme } from "@/components/ui/gluestack-ui-provider/ThemeProvider";
-import { Ionicons } from "@expo/vector-icons";
+import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useState } from "react";
 import {
   Modal,

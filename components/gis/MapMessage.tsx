@@ -1,4 +1,4 @@
-import { useCurrentTheme } from '@/components/ui/gluestack-ui-provider/ThemeProvider';
+import { useCurrentTheme } from '@/components/ui/theme/ThemeProvider';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

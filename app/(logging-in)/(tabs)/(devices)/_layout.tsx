@@ -1,5 +1,5 @@
-import { useCurrentTheme } from "@/components/ui/gluestack-ui-provider/ThemeProvider";
-import { Ionicons } from "@expo/vector-icons";
+import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { createMaterialTopTabNavigator, MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
 import { router } from "expo-router";
 import { useMemo } from "react";

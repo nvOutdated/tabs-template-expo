@@ -1,5 +1,6 @@
 import LoadingModal from '@/components/LoadingModal';
-import { ThemeProvider } from '@/components/ui/gluestack-ui-provider/ThemeProvider';
+import { ToastHost } from '@/components/public/UIComponents/ToastComponent';
+import { ThemeProvider } from '@/components/ui/theme/ThemeProvider';
 import MessageGlobalModal from '@/components/ui/MessageGlobalModal';
 import { useMessageModal } from '@/components/ui/useMessageModal';
 import "@/global.css";
@@ -43,6 +44,7 @@ export default function RootLayout() {
             <Stack.Screen name="(logging-in)" options={{ headerShown: false }} />
             <Stack.Screen name='change-ip' options={{ headerShown: true,title:'切换访问地址' }}/>
           </Stack>
+          <ToastHost />
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

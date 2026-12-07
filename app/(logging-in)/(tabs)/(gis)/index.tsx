@@ -5,8 +5,8 @@ import {
 } from "@/api/street/streetCommon";
 import AMapWebView from "@/components/gis/AMapWebView";
 import MapMessage from "@/components/gis/MapMessage";
-import { useCurrentTheme } from "@/components/ui/gluestack-ui-provider/ThemeProvider";
-import { Ionicons } from "@expo/vector-icons";
+import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
