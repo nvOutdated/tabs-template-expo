@@ -1,18 +1,18 @@
 // app.config.js
 module.exports = ({ config }) => {
-  const iconPath = 'assets/images/prod/icon.png';
-  const splashIconPath = 'assets/images/prod/splash-icon.png';
+  const iconPath = 'assets/images/prod/logo.png';
+  const splashIconPath = 'assets/images/prod/logo.png';
 
   return {
     ...config,
-    name: "tabs-component-app",
+    name: "智慧配电箱",
     icon: iconPath,
     android: {
       ...config.android,
       package: "com.xdd123.xddApp",
       adaptiveIcon: {
         foregroundImage: iconPath,
-        backgroundColor: "#ffffff"
+        backgroundColor: "#000000"
       },
       usesCleartextTraffic: true, // ✅ 明文请求
       networkSecurityConfig: {
@@ -39,6 +39,7 @@ module.exports = ({ config }) => {
     },
     plugins: [
       ...(config.plugins || []),
+      "./plugins/withDebugVariant",
       
       // ✅ 插件声明必须在 root 层级
       [
@@ -57,9 +58,9 @@ module.exports = ({ config }) => {
         "expo-splash-screen",
         {
           image: splashIconPath,
-          imageWidth: 200,
+          imageWidth: 320,
           resizeMode: "contain",
-          backgroundColor: "#ffffff"
+          backgroundColor: "#000000"
         }
       ]
     ]

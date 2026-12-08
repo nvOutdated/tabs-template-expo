@@ -7,6 +7,7 @@ import SmartLightList from "@/components/smartLight/SmartLightList";
 import SmartLightOperationList from "@/components/smartLight/SmartOperationList";
 import { useAreaStore } from "@/store/areaStore";
 import { useGlobalStore } from "@/store/globalStateStore";
+import { getServerFileUrl } from "@/constants/defaultConfig";
 import {
   DEVICE_STATUS,
   SmartLightItem,
@@ -397,7 +398,7 @@ export default function SmartLampScreen() {
           const attachments = updatedSmartLight.lamp_attachments || [];
           const thumbnailSource = attachments.length > 0 
             ? {
-                uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachments[0].url}` : '',
+                uri: currentServer ? `${getServerFileUrl(currentServer)}${attachments[0].url}` : '',
                 id: attachments[0].id
               }
             : centralControllerImage;
@@ -415,7 +416,7 @@ export default function SmartLampScreen() {
               thumbnailSource,
               deviceStatus,
               attachments: attachments.map((attachment: Attachment) => ({
-                uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachment.url}` : '',
+                uri: currentServer ? `${getServerFileUrl(currentServer)}${attachment.url}` : '',
                 id: attachment.id
               }))
             }
@@ -437,7 +438,7 @@ export default function SmartLampScreen() {
       const attachments = item.lamp_attachments || [];
       const thumbnailSource = attachments.length > 0 
         ? {
-            uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachments[0].url}` : '',
+            uri: currentServer ? `${getServerFileUrl(currentServer)}${attachments[0].url}` : '',
             id: attachments[0].id
           }
         : centralControllerImage;
@@ -453,7 +454,7 @@ export default function SmartLampScreen() {
           thumbnailSource,
           deviceStatus,
           attachments: attachments.map(attachment => ({
-            uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachment.url}` : '',
+            uri: currentServer ? `${getServerFileUrl(currentServer)}${attachment.url}` : '',
             id: attachment.id
           }))
         }

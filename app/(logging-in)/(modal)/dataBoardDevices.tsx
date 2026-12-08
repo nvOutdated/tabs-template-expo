@@ -15,13 +15,14 @@ import {
   toTerminalPatch,
 } from "@/components/dataBoard/utils";
 import { useWebSocketStore } from "@/store/websocketStore";
+import { useTheme } from "@/components/ui/theme/ThemeProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  ImageBackground,
   RefreshControl,
   StatusBar,
   StyleSheet,
@@ -31,10 +32,10 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-const backgroundImage = require("@/components/dataBoard/assets/background.png");
-
 type StatusFilter = "all" | "on" | "online" | "offline" | "fault";
+
+const DARK_BG = ["#0B2440", "#155E9E", "#1A3358"] as const;
+const LIGHT_BG = ["#EEF4FC", "#DDE9F8", "#EFF5FC"] as const;
 
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: "all", label: "全部" },
@@ -46,6 +47,8 @@ const FILTERS: { key: StatusFilter; label: string }[] = [
 
 export default function DataBoardDevicesModal() {
   const insets = useSafeAreaInsets();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const params = useLocalSearchParams<{
     areaId?: string;
     areaName?: string;
@@ -167,15 +170,16 @@ export default function DataBoardDevicesModal() {
   );
 
   return (
-    <ImageBackground
-      source={backgroundImage}
-      resizeMode="cover"
+    <LinearGradient
+      colors={isDark ? DARK_BG : LIGHT_BG}
+      start={[0, 1]}
+      end={[1, 0]}
       style={styles.background}
     >
       <StatusBar
         translucent
         backgroundColor="transparent"
-        barStyle="light-content"
+        barStyle={isDark ? "light-content" : "dark-content"}
       />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
@@ -184,13 +188,37 @@ export default function DataBoardDevicesModal() {
           activeOpacity={0.7}
           hitSlop={8}
         >
-          <Ionicons name="chevron-back" size={20} color="#dbe9ff" />
-          <Text style={styles.backText}>返回</Text>
+          <Ionicons
+            name="chevron-back"
+            size={20}
+            color={isDark ? "#dbe9ff" : "#1c2b45"}
+          />
+          <Text
+            style={[
+              styles.backText,
+              { color: isDark ? "#dbe9ff" : "#1c2b45" },
+            ]}
+          >
+            返回
+          </Text>
         </TouchableOpacity>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text
+          style={[
+            styles.title,
+            { color: isDark ? "#eaf2ff" : "#1c2b45" },
+          ]}
+          numberOfLines={1}
+        >
           {areaName}
         </Text>
-        <Text style={styles.total}>{total} 台</Text>
+        <Text
+          style={[
+            styles.total,
+            { color: isDark ? "#7f92b5" : "#6b7a90" },
+          ]}
+        >
+          {total} 台
+        </Text>
       </View>
 
       <FlatList
@@ -206,22 +234,41 @@ export default function DataBoardDevicesModal() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#63b3ff"
-            colors={["#63b3ff"]}
-            progressBackgroundColor="#0b1a3a"
+            tintColor={isDark ? "#63b3ff" : "#2f6fe4"}
+            colors={[isDark ? "#63b3ff" : "#2f6fe4"]}
+            progressBackgroundColor={isDark ? "#0b1a3a" : "#ffffff"}
           />
         }
         ListHeaderComponent={
           <View>
             <InfoBar items={summaryItems} />
-            <View style={styles.searchBox}>
-              <Ionicons name="search" size={14} color="#7f92b5" />
+            <View
+              style={[
+                styles.searchBox,
+                {
+                  borderColor: isDark
+                    ? "rgba(99,179,255,0.22)"
+                    : "rgba(70,106,255,0.22)",
+                  backgroundColor: isDark
+                    ? "rgba(255,255,255,0.06)"
+                    : "rgba(255,255,255,0.72)",
+                },
+              ]}
+            >
+              <Ionicons
+                name="search"
+                size={14}
+                color={isDark ? "#7f92b5" : "#6b7a90"}
+              />
               <TextInput
-                style={styles.searchInput}
+                style={[
+                  styles.searchInput,
+                  { color: isDark ? "#eaf2ff" : "#1c2b45" },
+                ]}
                 value={keyword}
                 onChangeText={setKeyword}
                 placeholder="搜索设备名称"
-                placeholderTextColor="#7f92b5"
+                placeholderTextColor={isDark ? "#7f92b5" : "#8c9ab0"}
                 returnKeyType="search"
                 autoCorrect={false}
               />
@@ -231,7 +278,11 @@ export default function DataBoardDevicesModal() {
                   hitSlop={8}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="close-circle" size={14} color="#7f92b5" />
+                  <Ionicons
+                    name="close-circle"
+                    size={14}
+                    color={isDark ? "#7f92b5" : "#8c9ab0"}
+                  />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -245,12 +296,21 @@ export default function DataBoardDevicesModal() {
                     onPress={() => setFilter(key)}
                     style={[
                       styles.filterItem,
+                      {
+                        borderColor: isDark
+                          ? "rgba(99,179,255,0.22)"
+                          : "rgba(70,106,255,0.22)",
+                        backgroundColor: isDark
+                          ? "rgba(255,255,255,0.06)"
+                          : "rgba(255,255,255,0.72)",
+                      },
                       active ? styles.filterItemActive : null,
                     ]}
                   >
                     <Text
                       style={[
                         styles.filterText,
+                        { color: isDark ? "#9fb0cf" : "#5b6b82" },
                         active ? styles.filterTextActive : null,
                       ]}
                     >
@@ -261,8 +321,20 @@ export default function DataBoardDevicesModal() {
               })}
             </View>
             <View style={styles.sectionRow}>
-              <Text style={styles.sectionTitle}>设备列表</Text>
-              <Text style={styles.sectionCount}>
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  { color: isDark ? "#dbe9ff" : "#1c2b45" },
+                ]}
+              >
+                设备列表
+              </Text>
+              <Text
+                style={[
+                  styles.sectionCount,
+                  { color: isDark ? "#7f92b5" : "#6b7a90" },
+                ]}
+              >
                 当前 {filteredTerminals.length} 台
               </Text>
             </View>
@@ -273,10 +345,15 @@ export default function DataBoardDevicesModal() {
             <ActivityIndicator
               style={styles.empty}
               size="small"
-              color="#63b3ff"
+              color={isDark ? "#63b3ff" : "#2f6fe4"}
             />
           ) : (
-            <Text style={styles.empty}>
+            <Text
+              style={[
+                styles.empty,
+                { color: isDark ? "#7f92b5" : "#6b7a90" },
+              ]}
+            >
               {keyword.trim() ? "未找到匹配设备" : "暂无设备数据"}
             </Text>
           )
@@ -292,7 +369,7 @@ export default function DataBoardDevicesModal() {
           />
         )}
       />
-    </ImageBackground>
+    </LinearGradient>
   );
 }
 
@@ -351,7 +428,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 0,
     paddingHorizontal: 0,
-    color: "#eaf2ff",
     fontSize: 12,
     lineHeight: 18,
     textAlignVertical: "center",
@@ -376,7 +452,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(70,106,255,0.85)",
   },
   filterText: {
-    color: "#9fb0cf",
     fontSize: 12,
   },
   filterTextActive: {

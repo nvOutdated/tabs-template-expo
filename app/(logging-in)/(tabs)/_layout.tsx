@@ -48,7 +48,7 @@ const TabBarBackground = memo(
       [],
     );
 
-    // 首页看板为深色大屏风格，tabBar 使用同色系背景
+    // 首页看板深色大屏风格，tabBar 使用同色系背景
     const darkBarStyle = useMemo(
       () => ({
         width: "100%" as const,
@@ -60,10 +60,26 @@ const TabBarBackground = memo(
       [],
     );
 
+    // 浅色主题下首页 tabBar 使用浅色背景
+    const lightBarStyle = useMemo(
+      () => ({
+        width: "100%" as const,
+        height: "100%" as const,
+        backgroundColor: "rgba(255,255,255,0.95)",
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: "rgba(70,106,255,0.25)",
+      }),
+      [],
+    );
+
     return (
       <View style={containerStyle}>
         {isDataBoard ? (
-          <View style={darkBarStyle} />
+          theme === "dark" ? (
+            <View style={darkBarStyle} />
+          ) : (
+            <View style={lightBarStyle} />
+          )
         ) : isHomePage ? (
           <LinearGradient
             colors={gradientColors as any}
@@ -237,8 +253,8 @@ export default function TabLoggingLayout() {
         options={{
           title: "首页",
           tabBarIcon: renderHomeIcon,
-          tabBarActiveTintColor: "#63b3ff",
-          tabBarInactiveTintColor: "#8193b5",
+          tabBarActiveTintColor: theme === "dark" ? "#63b3ff" : "#2f6fe4",
+          tabBarInactiveTintColor: theme === "dark" ? "#8193b5" : "#6b7a90",
         }}
       />
       <Tabs.Screen

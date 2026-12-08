@@ -2,6 +2,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useReducer } from 'react';
 import { Platform } from 'react-native';
+import type { ServerAddress } from '@/constants/defaultConfig';
 // 定义一个泛型类型 UseStateHook，用于表示异步状态的类型
 // 它是一个数组，第一个元素是一个包含布尔值和泛型类型 T 或 null 的数组
 // 第二个元素是一个函数，用于更新状态，接受一个 T 或 null 类型的参数
@@ -23,6 +24,7 @@ function useAsyncState<T>(initialValue: [boolean, T | null] = [true, null],): Us
 const TOKEN_KEY = 'token';
 const USER_INFO_KEY = 'userInfo';
 const ACCESS_ADDRESS_KEY = 'accessAddress';
+const CUSTOM_SERVERS_KEY = 'customServers';
 /**
  * 异步函数，用于设置存储项
  * @param key - 存储项的键
@@ -166,6 +168,30 @@ export async function saveAccessAddress(address: string | null) {
  */
 export async function getAccessAddress(): Promise<string | null> {
   return getStorageItem(ACCESS_ADDRESS_KEY);
+}
+
+/**
+ * 存储自定义服务器列表到本地
+ * @param servers - 自定义服务器列表，传 null 则清空
+ */
+export async function saveCustomServers(servers: ServerAddress[] | null) {
+  await setStorageItem(CUSTOM_SERVERS_KEY, servers ? JSON.stringify(servers) : null);
+}
+
+/**
+ * 从本地获取自定义服务器列表
+ * @returns 自定义服务器列表，解析失败时返回空数组
+ */
+export async function getCustomServers(): Promise<ServerAddress[]> {
+  const raw = await getStorageItem(CUSTOM_SERVERS_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.log('解析自定义服务器列表失败:', e);
+    return [];
+  }
 }
 
 /**

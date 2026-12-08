@@ -16,7 +16,8 @@ interface ThemeContextType {
 
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const themeOrder: Theme[] = ["light", "dark", "blue", "yellow", "pink", "green"];
+// 暂时只保留浅色 / 深色两种主题
+const themeOrder: Theme[] = ["light", "dark"];
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const [theme, setTheme] = useState<Theme>("light");
@@ -26,6 +27,10 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
       const savedTheme = (await AsyncStorage.getItem("theme")) as Theme | null;
       if (savedTheme && themeOrder.includes(savedTheme)) {
         setTheme(savedTheme);
+      } else if (savedTheme) {
+        // 旧的多主题值统一回落到浅色
+        setTheme("light");
+        AsyncStorage.setItem("theme", "light");
       }
     })();
   }, []);

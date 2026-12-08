@@ -1,5 +1,4 @@
-import { SERVER_ADDRESSES } from '@/constants/defaultConfig'
-import { getAccessAddress } from '@/utils/useStorageState'
+import { getAccessServer, getServerFileUrl, getServerHttpUrl, getServerWsUrl, SERVER_ADDRESSES } from '@/constants/defaultConfig'
 import { create } from 'zustand'
 
 interface GlobalState {
@@ -12,8 +11,8 @@ export const useGlobalStore = create<GlobalState>((set) => ({
     currentServer: null,
     setCurrentServer: (server) => set({ currentServer: server }),
     initializeServer: async () => {
-        const cachedAddress = await getAccessAddress()
-        const server = SERVER_ADDRESSES.find(s => s.name === cachedAddress) || SERVER_ADDRESSES[1]
+        // 按本地最新保存的地址（固定或自定义）初始化
+        const server = await getAccessServer()
         set({ currentServer: server })
     }
 }))
@@ -21,23 +20,19 @@ export const useGlobalStore = create<GlobalState>((set) => ({
 // 导出一个同步获取当前服务器地址的函数
 export const getCurrentServer = () => {
     const store = useGlobalStore.getState()
-    return store.currentServer || SERVER_ADDRESSES[2]
+    return store.currentServer || SERVER_ADDRESSES[0]
 }
 
 // 导出一个同步获取当前服务器URL的函数
 export const getCurrentBaseUrl = () => {
-    const server = getCurrentServer()
-    return `http://${server.ip}:${server.httpPort}`
+    return getServerHttpUrl(getCurrentServer())
 }
 
 // 导出一个同步获取当前服务器WebSocket URL的函数
 export const getCurrentBaseWs = () => {
-    const server = getCurrentServer()
-    return `ws://${server.ip}:${server.wsPort}`
-    // return `http://192.168.1.215:38300`
+    return getServerWsUrl(getCurrentServer())
 }
 
 export const getCurrentFileUrl = () => {
-    const server = getCurrentServer()
-    return `http://${server.ip}:${server.filePort}`
+    return getServerFileUrl(getCurrentServer())
 } 

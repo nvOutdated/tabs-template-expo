@@ -18,6 +18,7 @@ import {
   useEboxStore
 } from "@/store/eboxStore";
 import { useGlobalStore } from "@/store/globalStateStore";
+import { getServerFileUrl } from "@/constants/defaultConfig";
 import useLoadingStore from "@/store/loadingStore";
 import { useWebSocketStore } from "@/store/websocketStore";
 import { useFocusEffect } from "@react-navigation/native";
@@ -504,7 +505,7 @@ export default function EboxScreen() {
         attachments.length > 0
           ? {
               uri: currentServer
-                ? `http://${currentServer.ip}:${currentServer.filePort}${attachments[0].url}`
+                ? `${getServerFileUrl(currentServer)}${attachments[0].url}`
                 : "",
               id: attachments[0].id,
             }
@@ -523,7 +524,7 @@ export default function EboxScreen() {
           deviceStatus,
           attachments: attachments.map((attachment) => ({
             uri: currentServer
-              ? `http://${currentServer.ip}:${currentServer.filePort}${attachment.url}`
+              ? `${getServerFileUrl(currentServer)}${attachment.url}`
               : "",
             id: attachment.id,
           })),
@@ -543,7 +544,7 @@ export default function EboxScreen() {
               attachments.length > 0
                 ? {
                     uri: currentServer
-                      ? `http://${currentServer.ip}:${currentServer.filePort}${attachments[0].url}`
+                      ? `${getServerFileUrl(currentServer)}${attachments[0].url}`
                       : "",
                     id: attachments[0].id,
                   }
@@ -564,7 +565,7 @@ export default function EboxScreen() {
                 deviceStatus,
                 attachments: attachments.map((attachment: Attachment) => ({
                   uri: currentServer
-                    ? `http://${currentServer.ip}:${currentServer.filePort}${attachment.url}`
+                    ? `${getServerFileUrl(currentServer)}${attachment.url}`
                     : "",
                   id: attachment.id,
                 })),

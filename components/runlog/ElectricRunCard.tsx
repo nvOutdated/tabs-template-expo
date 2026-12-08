@@ -1,10 +1,13 @@
 import { DATA_TYPE_NAMES } from "@/api/electricDevices/electricLogs";
+import { STATUS_META } from "@/components/dataBoard/DetailCard";
 import {
   formatMetric,
   formatPhaseText,
   joinText,
 } from "@/components/dataBoard/utils";
+import { useTheme } from "@/components/ui/theme/ThemeProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import React, { memo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -43,9 +46,9 @@ interface ElectricRunCardProps {
   onToggleSelect?: (id: number | string) => void;
 }
 
-function Balls({ values }: { values?: boolean[] }) {
+function Balls({ values, color }: { values?: boolean[]; color: string }) {
   if (!Array.isArray(values) || values.length === 0) {
-    return <Text style={styles.ballsEmpty}>--</Text>;
+    return <Text style={[styles.ballsEmpty, { color }]}>--</Text>;
   }
   return (
     <View style={styles.ballsRow}>
@@ -65,16 +68,20 @@ function GridItem({
   label,
   value,
   tone,
+  color,
+  labelColor,
 }: {
   label: string;
   value: string;
   tone?: string;
+  color: string;
+  labelColor: string;
 }) {
   return (
     <View style={styles.gridItem}>
-      <Text style={styles.gridLabel}>{label}</Text>
+      <Text style={[styles.gridLabel, { color: labelColor }]}>{label}</Text>
       <Text
-        style={[styles.gridValue, tone ? { color: tone } : null]}
+        style={[styles.gridValue, { color: tone ?? color }]}
         numberOfLines={2}
       >
         {value}
@@ -86,6 +93,20 @@ function GridItem({
 const ElectricRunCard: React.FC<ElectricRunCardProps> = memo(
   ({ item, selectable = false, selected = false, onToggleSelect }) => {
     const [expanded, setExpanded] = useState(false);
+    const { theme } = useTheme();
+    const isDark = theme === "dark";
+    const meta = STATUS_META[item.isAlarm ? "fault" : "online"];
+    /** 浅色主题下用更深的强调色，保证在浅色卡片上可读 */
+    const statusColor = isDark
+      ? meta.accent
+      : item.isAlarm
+        ? "#d32020"
+        : "#1a9c3f";
+
+    const valueColor = isDark ? "#edf4ff" : "#303133";
+    const labelColor = isDark ? "#9fb0cf" : "#909399";
+    const footerColor = isDark ? "#a9b7d0" : "#606266";
+    const dividerColor = isDark ? "rgba(255,255,255,0.12)" : "#ebeef5";
 
     return (
       <View style={styles.row}>
@@ -104,48 +125,68 @@ const ElectricRunCard: React.FC<ElectricRunCardProps> = memo(
         )}
 
         <View
-          style={[styles.card, selectable ? styles.cardFlex : null]}
+          style={[
+            styles.card,
+            selectable ? styles.cardFlex : null,
+            { borderLeftColor: isDark ? meta.accent : statusColor },
+          ]}
           className="bg-background-50"
         >
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => setExpanded((value) => !value)}
           >
-            <View style={styles.cardHeader}>
-              <Text style={styles.deviceName} numberOfLines={1}>
+            <LinearGradient
+              colors={meta.head}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={styles.cardHeader}
+            >
+              <Ionicons
+                name={meta.icon}
+                size={14}
+                color={isDark ? "#ffffff" : statusColor}
+              />
+              <Text
+                style={[
+                  styles.deviceName,
+                  { color: isDark ? "#f1f6ff" : "#303133" },
+                ]}
+                numberOfLines={1}
+              >
                 {item.name || item.sn || "--"}
               </Text>
-              <View
-                style={[
-                  styles.tag,
-                  item.isAlarm ? styles.tagAlarm : styles.tagNormal,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tagText,
-                    item.isAlarm ? styles.tagTextAlarm : styles.tagTextNormal,
-                  ]}
-                >
-                  {item.isAlarm ? "告警" : "正常"}
-                </Text>
-              </View>
+              <Text style={[styles.statusText, { color: statusColor }]}>
+                {meta.label}
+              </Text>
               <Ionicons
                 name={expanded ? "chevron-up" : "chevron-down"}
                 size={16}
-                color="#909399"
+                color={isDark ? "#cfe0ff" : "#909399"}
               />
-            </View>
+            </LinearGradient>
           </TouchableOpacity>
 
           <View style={styles.grid}>
-            <GridItem label="设备编号" value={item.sn || "--"} />
+            <GridItem
+              label="设备编号"
+              value={item.sn || "--"}
+              color={valueColor}
+              labelColor={labelColor}
+            />
             <GridItem
               label="运行描述"
               value={item.alarmDesc || "--"}
               tone={item.isAlarm ? "#f56c6c" : "#52c41a"}
+              color={valueColor}
+              labelColor={labelColor}
             />
-            <GridItem label="运行模式" value={item.modeName || "--"} />
+            <GridItem
+              label="运行模式"
+              value={item.modeName || "--"}
+              color={valueColor}
+              labelColor={labelColor}
+            />
             <GridItem
               label="数据类型"
               value={
@@ -153,71 +194,106 @@ const ElectricRunCard: React.FC<ElectricRunCardProps> = memo(
                   ? (DATA_TYPE_NAMES[item.dataType] ?? "--")
                   : "--"
               }
+              color={valueColor}
+              labelColor={labelColor}
             />
           </View>
 
           <View style={styles.ioRow}>
-            <Text style={styles.ioLabel}>输入开关量</Text>
-            <Balls values={item.ios} />
+            <Text style={[styles.ioLabel, { color: labelColor }]}>
+              输入开关量
+            </Text>
+            <Balls values={item.ios} color={valueColor} />
           </View>
 
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>设备时间</Text>
-            <Text style={styles.summaryValue} numberOfLines={1}>
+            <Text style={[styles.summaryLabel, { color: labelColor }]}>
+              设备时间
+            </Text>
+            <Text
+              style={[styles.summaryValue, { color: valueColor }]}
+              numberOfLines={1}
+            >
               {item.deviceTime || "--"}
             </Text>
           </View>
 
           {expanded && (
             <>
-              <View style={[styles.grid, styles.expandedGrid]}>
+              <View
+                style={[
+                  styles.grid,
+                  styles.expandedGrid,
+                  { borderTopColor: dividerColor },
+                ]}
+              >
                 <GridItem
                   label="三相电压"
                   value={formatPhaseText(item.voltage, "V")}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
                 <GridItem
                   label="三相电流"
                   value={formatPhaseText(item.electricity, "A")}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
                 <GridItem
                   label="有功功率"
                   value={formatPhaseText(item.power, "W")}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
                 <GridItem
                   label="功率因数"
                   value={formatPhaseText(item.powerFactor)}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
                 <GridItem
                   label="设备温度"
                   value={formatMetric(item.temperature, "℃")}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
                 <GridItem
                   label="信号强度"
                   value={formatMetric(item.networkSignal)}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
                 <GridItem
                   label="总用电量"
                   value={formatMetric(item.total, "kW·h")}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
                 <GridItem
                   label="电网频率"
                   value={formatMetric(item.frequency, "Hz")}
+                  color={valueColor}
+                  labelColor={labelColor}
                 />
               </View>
 
               <View style={styles.ioRow}>
-                <Text style={styles.ioLabel}>输出控制</Text>
-                <Balls values={item.loops} />
+                <Text style={[styles.ioLabel, { color: labelColor }]}>
+                  输出控制
+                </Text>
+                <Balls values={item.loops} color={valueColor} />
               </View>
 
-              <View style={styles.footer}>
-                <Text style={styles.footerText}>
+              <View
+                style={[styles.footer, { borderTopColor: dividerColor }]}
+              >
+                <Text style={[styles.footerText, { color: footerColor }]}>
                   上报类型：{joinText(item.reportTypeName, item.reportTime)}
                 </Text>
-                <Text style={styles.footerText}>
+                <Text style={[styles.footerText, { color: footerColor }]}>
                   动作方式：{joinText(item.controlModeName, item.controlTime)}
                 </Text>
-                <Text style={styles.footerText}>
+                <Text style={[styles.footerText, { color: footerColor }]}>
                   入库时间：{item.createdAt || "--"}
                 </Text>
               </View>
@@ -247,6 +323,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     padding: 12,
     borderRadius: 8,
+    borderLeftWidth: 3,
     elevation: 2,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
@@ -254,40 +331,24 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   cardHeader: {
+    height: 30,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: 6,
+    borderRadius: 6,
+    paddingHorizontal: 8,
   },
   deviceName: {
     flex: 1,
-    marginRight: 8,
+    marginRight: 4,
     fontSize: 15,
     lineHeight: 21,
     fontWeight: "700",
-    color: "#303133",
   },
-  tag: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-    marginRight: 6,
-  },
-  tagAlarm: {
-    backgroundColor: "#fef0f0",
-  },
-  tagNormal: {
-    backgroundColor: "#f0f9eb",
-  },
-  tagText: {
+  statusText: {
     fontSize: 12,
     lineHeight: 17,
-    fontWeight: "600",
-  },
-  tagTextAlarm: {
-    color: "#f56c6c",
-  },
-  tagTextNormal: {
-    color: "#52c41a",
+    fontWeight: "700",
   },
   summaryRow: {
     marginTop: 6,
@@ -298,13 +359,11 @@ const styles = StyleSheet.create({
     width: 76,
     fontSize: 11,
     lineHeight: 16,
-    color: "#909399",
   },
   summaryValue: {
     flex: 1,
     fontSize: 13,
     lineHeight: 18,
-    color: "#303133",
   },
   grid: {
     flexDirection: "row",
@@ -316,7 +375,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     paddingTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#ebeef5",
   },
   gridItem: {
     width: "50%",
@@ -326,13 +384,11 @@ const styles = StyleSheet.create({
   gridLabel: {
     fontSize: 11,
     lineHeight: 15,
-    color: "#909399",
     marginBottom: 2,
   },
   gridValue: {
     fontSize: 13,
     lineHeight: 18,
-    color: "#303133",
   },
   ioRow: {
     flexDirection: "row",
@@ -343,7 +399,6 @@ const styles = StyleSheet.create({
     width: 76,
     fontSize: 11,
     lineHeight: 16,
-    color: "#909399",
   },
   ballsRow: {
     flex: 1,
@@ -354,7 +409,6 @@ const styles = StyleSheet.create({
   ballsEmpty: {
     fontSize: 13,
     lineHeight: 18,
-    color: "#303133",
   },
   ball: {
     width: 18,
@@ -379,13 +433,11 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#ebeef5",
     gap: 3,
   },
   footerText: {
     fontSize: 11,
     lineHeight: 16,
-    color: "#606266",
   },
 });
 

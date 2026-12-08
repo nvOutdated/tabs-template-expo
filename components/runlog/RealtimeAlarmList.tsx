@@ -1,4 +1,5 @@
 import { toTerminalPatch } from '@/components/dataBoard/utils';
+import { useTheme } from '@/components/ui/theme/ThemeProvider';
 import { useRunLogStore } from '@/store/runlogStore';
 import { AlarmMessage } from '@/types/runlog';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -75,6 +76,8 @@ const toCardItem = (alarm: AlarmMessage): RunDataCardItem => {
 const RealtimeAlarmList: React.FC = () => {
   const alarms = useRunLogStore((state) => state.alarms);
   const markAlarmAsRead = useRunLogStore((state) => state.markAlarmAsRead);
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const items = useMemo(() => alarms.map(toCardItem), [alarms]);
@@ -106,7 +109,10 @@ const RealtimeAlarmList: React.FC = () => {
   };
 
   return (
-    <View style={styles.container} className="bg-background-50">
+    <View
+      style={styles.container}
+      className={isDark ? undefined : 'bg-background-50'}
+    >
       <View
         style={styles.header}
         className="bg-background-100 border-b border-tertiary-100"

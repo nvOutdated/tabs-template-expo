@@ -3,6 +3,7 @@ import {
   type ElectricRunData,
   type ElectricRunDataParams,
 } from '@/api/electricDevices/electricLogs';
+import { useTheme } from '@/components/ui/theme/ThemeProvider';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -33,6 +34,8 @@ const formatDay = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 const ElectricDeviceLog: React.FC = () => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [alarmFilter, setAlarmFilter] = useState<AlarmFilter>('all');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
@@ -138,7 +141,10 @@ const ElectricDeviceLog: React.FC = () => {
   };
 
   return (
-    <View style={styles.container} className="bg-background-50">
+    <View
+      style={styles.container}
+      className={isDark ? undefined : 'bg-background-50'}
+    >
       <View
         style={styles.header}
         className="bg-background-100 border-b border-tertiary-100"
@@ -157,6 +163,7 @@ const ElectricDeviceLog: React.FC = () => {
                   <Text
                     style={[
                       styles.chipText,
+                      { color: isDark ? '#dbe9ff' : '#606266' },
                       active ? styles.chipTextActive : null,
                     ]}
                   >
@@ -179,7 +186,7 @@ const ElectricDeviceLog: React.FC = () => {
             <Ionicons
               name={showTimeFilter ? 'chevron-up' : 'chevron-down'}
               size={16}
-              color="#666"
+              color={isDark ? '#cfe0ff' : '#666'}
             />
           </TouchableOpacity>
           {showTimeFilter && (

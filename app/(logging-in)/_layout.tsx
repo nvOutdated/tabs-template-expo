@@ -8,8 +8,13 @@ import { useRunLogStore } from "@/store/runlogStore";
 // import { useSmartLightStore } from "@/store/smartLightStore";
 import { useWebSocketStore } from "@/store/websocketStore";
 import { AlarmMessage } from "@/types/runlog";
+import {
+  setupLocalNotifications,
+  showAlarmNotification,
+} from "@/utils/localNotification";
 import { getToken } from "@/utils/useStorageState";
-import { Redirect, Stack } from "expo-router";
+import * as Notifications from "expo-notifications";
+import { Redirect, Stack, useRouter } from "expo-router";
 import React, { JSX, useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,8 +30,28 @@ export default function AuthLayout(): JSX.Element {
   const { fetchAreaList } = useAreaStore();
   const { addAlarm } = useRunLogStore();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   // 记录已处理过的电量设备推送，避免同一条推送重复生成报警
   const lastElectricPushRef = useRef<typeof WS_ElectricDevice_Data>(null);
+
+  // 点击报警通知 → 直接跳转实时报警页（含 APP 在后台时点击、冷启动时点击）
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const gotoAlarm = (response: Notifications.NotificationResponse) => {
+      if (response.notification.request.content.data?.type !== "alarm") return;
+      router.navigate("/(logging-in)/(tabs)/(alarm)");
+    };
+
+    const subscription =
+      Notifications.addNotificationResponseReceivedListener(gotoAlarm);
+    // APP 被杀死后从通知点开的情况
+    Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (response) gotoAlarm(response);
+    });
+
+    return () => subscription.remove();
+  }, [isLoggedIn, router]);
   // 路灯（smart-light）报警监听已隐藏，如需恢复请取消下方注释
   /*
   // 监听 WebSocket 报警数据
@@ -152,6 +177,7 @@ export default function AuthLayout(): JSX.Element {
       },
     };
     addAlarm(newAlarm);
+    showAlarmNotification(newAlarm.title, newAlarm.content);
   }, [WS_ElectricDevice_Data, isConnected, addAlarm]);
 
   useEffect(() => {
@@ -164,6 +190,8 @@ export default function AuthLayout(): JSX.Element {
           // 路灯设备数据初始化已隐藏
           // initializeSmartLightTree();
           fetchAreaList();
+          // 申请通知权限并创建 Android 报警渠道（本地通知，无需第三方推送）
+          setupLocalNotifications();
         }
       } catch (err) {
         console.error("Failed to setup WebSocket:", err);

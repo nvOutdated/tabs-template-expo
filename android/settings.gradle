@@ -31,7 +31,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
 }
 expoAutolinking.useExpoModules()
 
-rootProject.name = 'tabs-component-app'
+rootProject.name = '智慧配电箱'
 
 expoAutolinking.useExpoVersionCatalog()
 

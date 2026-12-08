@@ -12,57 +12,35 @@ import {
   createInfoItems,
   getAreaTitle,
 } from "@/components/dataBoard/utils";
+import { useTheme } from "@/components/ui/theme/ThemeProvider";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  ImageBackground,
   RefreshControl,
   StatusBar,
   StyleSheet,
   Text,
-  View
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-const WEEK_TEXT = [
-  "星期日",
-  "星期一",
-  "星期二",
-  "星期三",
-  "星期四",
-  "星期五",
-  "星期六",
-];
-
 /** 底部 tabBar 高度，避免内容被遮挡 */
 const TAB_BAR_HEIGHT = 50;
-
-const backgroundImage = require("@/components/dataBoard/assets/background.png");
-const logo = require("@/components/dataBoard/assets/logo.png");
-
-const pad = (value: number) => String(value).padStart(2, "0");
-
-/** 头部时间：MM-DD HH:mm */
-const formatClock = (date: Date) =>
-  `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
+/** 首页深色 / 浅色渐变背景 */
+const DARK_BG = ["#0B2440", "#155E9E", "#1A3358"] as const;
+const LIGHT_BG = ["#EEF4FC", "#DDE9F8", "#EFF5FC"] as const;
 
 export default function Dashboard() {
   const insets = useSafeAreaInsets();
-  const [now, setNow] = useState(() => new Date());
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const [areaSummary, setAreaSummary] = useState<BoardAreaSummary | null>(null);
   const [areas, setAreas] = useState<BoardAreaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const { refreshKey, triggerRefresh } = useBoardAutoRefresh();
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30 * 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,15 +78,21 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <ImageBackground
-      source={backgroundImage}
-      resizeMode="cover"
-      style={styles.background}
+    <LinearGradient
+      style={[
+        styles.gradient,
+        // {
+        //   paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
+        // },
+      ]}
+      colors={isDark ? DARK_BG : LIGHT_BG}
+      start={[0, 1]}
+      end={[1, 0]}
     >
       <StatusBar
         translucent
         backgroundColor="transparent"
-        barStyle="light-content"
+        barStyle={isDark ? "light-content" : "dark-content"}
       />
       <View
         style={[
@@ -136,20 +120,38 @@ export default function Dashboard() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor="#63b3ff"
-              colors={["#63b3ff"]}
-              progressBackgroundColor="#0b1a3a"
+              tintColor={isDark ? "#63b3ff" : "#2f6fe4"}
+              colors={[isDark ? "#63b3ff" : "#2f6fe4"]}
+              progressBackgroundColor={isDark ? "#0b1a3a" : "#ffffff"}
             />
           }
           ListHeaderComponent={
             <View>
-              <Text style={styles.boardName} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.boardName,
+                  { color: isDark ? "#dbe9ff" : "#1c2b45" },
+                ]}
+                numberOfLines={1}
+              >
                 {areaSummary?.name || "华晟建设智能配电箱总信息"}
               </Text>
               <InfoBar items={createInfoItems(areaSummary)} />
               <View style={styles.sectionRow}>
-                <Text style={styles.sectionTitle}>项目列表</Text>
-                <Text style={styles.sectionCount}>
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    { color: isDark ? "#dbe9ff" : "#1c2b45" },
+                  ]}
+                >
+                  项目列表
+                </Text>
+                <Text
+                  style={[
+                    styles.sectionCount,
+                    { color: isDark ? "#7f92b5" : "#6b7a90" },
+                  ]}
+                >
                   共 {areaSummary?.total ?? areas.length} 个
                 </Text>
               </View>
@@ -160,10 +162,17 @@ export default function Dashboard() {
               <ActivityIndicator
                 style={styles.empty}
                 size="small"
-                color="#63b3ff"
+                color={isDark ? "#63b3ff" : "#2f6fe4"}
               />
             ) : (
-              <Text style={styles.empty}>暂无项目数据</Text>
+              <Text
+                style={[
+                  styles.empty,
+                  { color: isDark ? "#7f92b5" : "#6b7a90" },
+                ]}
+              >
+                暂无项目数据
+              </Text>
             )
           }
           renderItem={({ item, index }) => (
@@ -175,11 +184,16 @@ export default function Dashboard() {
           )}
         />
       </View>
-    </ImageBackground>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   background: {
     flex: 1,
     backgroundColor: "#02071c",
@@ -211,7 +225,6 @@ const styles = StyleSheet.create({
   boardName: {
     marginTop: 4,
     marginBottom: 10,
-    color: "#dbe9ff",
     fontSize: 16,
     fontWeight: "700",
   },
@@ -223,12 +236,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   sectionTitle: {
-    color: "#dbe9ff",
     fontSize: 14,
     fontWeight: "700",
   },
   sectionCount: {
-    color: "#7f92b5",
     fontSize: 12,
   },
   separator: {
@@ -236,7 +247,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     marginTop: 40,
-    color: "#7f92b5",
     fontSize: 13,
     textAlign: "center",
   },

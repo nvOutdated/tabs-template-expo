@@ -1,3 +1,4 @@
+import { useTheme } from '@/components/ui/theme/ThemeProvider';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ComponentProps } from 'react';
@@ -22,13 +23,27 @@ const hexToRgba = (hex: string, alpha: number) => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
+/** 浅色主题下把高亮强调色压暗，保证文字可读 */
+const shadeColor = (hex: string, factor: number) => {
+  const value = hex.replace('#', '').slice(0, 6);
+  const num = parseInt(value, 16);
+  const r = Math.round(((num >> 16) & 255) * factor);
+  const g = Math.round(((num >> 8) & 255) * factor);
+  const b = Math.round((num & 255) * factor);
+  return `rgb(${r}, ${g}, ${b})`;
+};
+
 /** 顶部系统/项目概览：3 列 2 行的半透明渐变胶囊 */
 export default function InfoBar({ items }: { items: InfoBarItem[] }) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
   return (
     <View style={styles.grid}>
       {items.map(({ label, value, unit, icon, colors: [from, to] }) => {
         // 主题色取起始色并去掉 alpha，用于图标、数值与边框
         const color = `#${from.replace('#', '').slice(0, 6)}`;
+        const accent = isDark ? color : shadeColor(color, 0.7);
         return (
           <View style={styles.cell} key={label}>
             <LinearGradient
@@ -46,20 +61,32 @@ export default function InfoBar({ items }: { items: InfoBarItem[] }) {
                   },
                 ]}
               >
-                <Ionicons name={icon} size={14} color={color} />
+                <Ionicons name={icon} size={14} color={accent} />
               </View>
               <View style={styles.textWrap}>
                 <Text
-                  style={[styles.label, { color }]}
+                  style={[styles.label, { color: accent }]}
                   numberOfLines={1}
                 >
                   {label}
                 </Text>
                 <View style={styles.valueRow}>
-                  <Text style={styles.value} numberOfLines={1}>
+                  <Text
+                    style={[styles.value, { color: isDark ? '#ffffff' : '#1c2b45' }]}
+                    numberOfLines={1}
+                  >
                     {value}
                   </Text>
-                  {unit ? <Text style={styles.unit}>{unit}</Text> : null}
+                  {unit ? (
+                    <Text
+                      style={[
+                        styles.unit,
+                        { color: isDark ? '#a9c8ff' : '#5b6b82' },
+                      ]}
+                    >
+                      {unit}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             </LinearGradient>
@@ -113,14 +140,12 @@ const styles = StyleSheet.create({
   },
   value: {
     flexShrink: 1,
-    color: '#ffffff',
     fontSize: 15,
     fontWeight: '700',
   },
   unit: {
     marginLeft: 2,
     marginBottom: 1,
-    color: '#a9c8ff',
     fontSize: 10,
   },
 });

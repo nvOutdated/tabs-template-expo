@@ -2,8 +2,13 @@ import { get_container_list } from "@/api/street/streetCommon";
 import AlarmLog from '@/components/runlog/LampRunLog/AlarmLog';
 import LampRunLog from '@/components/runlog/LampRunLog/LampRunLog';
 import OnOfflineLog from '@/components/runlog/LampRunLog/OnOfflineLog';
+import { useTheme } from '@/components/ui/theme/ThemeProvider';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+/** 与首页看板一致的深色背景 */
+const DARK_BG = ['#0B2440', '#155E9E', '#1A3358'] as const;
 
 const LOG_TYPES = [
   { id: 'run', name: '运行日志' },
@@ -117,6 +122,8 @@ const ContentRenderer = memo(({
 ContentRenderer.displayName = "ContentRenderer";
 
 export default function LogScreen() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [activeTab, setActiveTab] = useState<typeof LOG_TYPES[number]['id']>('run');
   const [containerList, setContainerList] = useState<Container[]>([]);
   const [selectedDevice, setSelectedDevice] = useState<number|null>(null);
@@ -149,17 +156,35 @@ export default function LogScreen() {
     setActiveTab(id);
   }, []);
 
-  return (
-    <View style={styles.container} className="bg-background-50">
+  const content = (
+    <View
+      style={styles.container}
+      className={isDark ? undefined : 'bg-background-50'}
+    >
       <TabBar activeTab={activeTab} onTabPress={handleTabPress} />
-      <ContentRenderer 
-        activeTab={activeTab} 
+      <ContentRenderer
+        activeTab={activeTab}
         containerList={containerList}
         selectedDevice={selectedDevice}
         setSelectedDevice={setSelectedDevice}
       />
     </View>
   );
+
+  if (isDark) {
+    return (
+      <LinearGradient
+        colors={DARK_BG}
+        start={[0, 1]}
+        end={[1, 0]}
+        style={styles.container}
+      >
+        {content}
+      </LinearGradient>
+    );
+  }
+
+  return content;
 }
 
 const styles = StyleSheet.create({

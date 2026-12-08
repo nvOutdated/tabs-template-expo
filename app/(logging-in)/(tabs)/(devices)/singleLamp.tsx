@@ -10,6 +10,7 @@ import SingleLampList from "@/components/singleLamp/SingleLampList";
 import { useAreaStore } from "@/store/areaStore";
 import { ElectricItem, useEboxStore } from "@/store/eboxStore";
 import { useGlobalStore } from '@/store/globalStateStore';
+import { getServerFileUrl } from '@/constants/defaultConfig';
 import { useWebSocketStore } from "@/store/websocketStore";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshControl, StyleSheet, Text, View } from "react-native";
@@ -427,7 +428,7 @@ export default function SingleLampScreen() {
           const attachments = updatedSingleLamp.lamp_attachments || [];
           const thumbnailSource = attachments.length > 0 
             ? {
-                uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachments[0].url}` : '',
+                uri: currentServer ? `${getServerFileUrl(currentServer)}${attachments[0].url}` : '',
                 id: attachments[0].id
               }
             : singleLampOffline;
@@ -438,7 +439,7 @@ export default function SingleLampScreen() {
             computed: {
               thumbnailSource,
               attachments: attachments.map(attachment => ({
-                uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachment.url}` : '',
+                uri: currentServer ? `${getServerFileUrl(currentServer)}${attachment.url}` : '',
                 id: attachment.id
               }))
             }

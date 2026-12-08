@@ -1,4 +1,5 @@
 import { useGlobalStore } from '@/store/globalStateStore';
+import { getServerFileUrl } from '@/constants/defaultConfig';
 import { Image } from "expo-image";
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -118,7 +119,7 @@ const SingleLampList = ({
     const attachments = item.lamp_attachments || [];
     const images = attachments.length > 0 
       ? attachments.map(attachment => ({
-          uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachment.url}` : '',
+          uri: currentServer ? `${getServerFileUrl(currentServer)}${attachment.url}` : '',
           id: attachment.id
         }))
       : [];
@@ -139,7 +140,7 @@ const SingleLampList = ({
     const attachments = item.lamp_attachments || [];
     const lampImage = attachments.length > 0 
       ? { 
-          uri: currentServer ? `http://${currentServer.ip}:${currentServer.filePort}${attachments[0].url}` : '',
+          uri: currentServer ? `${getServerFileUrl(currentServer)}${attachments[0].url}` : '',
           id: attachments[0].id
         }
       : singleLampOffline;

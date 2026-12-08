@@ -16,7 +16,8 @@ import {
 } from "react-native";
 // import { useAuthStore } from "@/store/auther";
 import { useCustomToast } from "@/components/public/UIComponents/ToastComponent";
-import { getCurrentBaseUrl } from "@/store/globalStateStore";
+import { getCurrentBaseUrl, useGlobalStore } from "@/store/globalStateStore";
+import { getServerHttpUrl } from "@/constants/defaultConfig";
 import { getUserInfo, saveToken, saveUserInfo } from "@/utils/useStorageState";
 import { router } from "expo-router";
 import { md5 } from "js-md5";
@@ -31,7 +32,11 @@ export default function LoginIndex() {
   const [rememberPassword, setRememberPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const DEFAULT_BASE_URL = getCurrentBaseUrl();
+  // 订阅当前服务器，切换地址后返回登录页立即生效
+  const currentServer = useGlobalStore((state) => state.currentServer);
+  const DEFAULT_BASE_URL = currentServer
+    ? getServerHttpUrl(currentServer)
+    : getCurrentBaseUrl();
   const loginForm = {
     username: "",
     password: "",
@@ -169,7 +174,7 @@ export default function LoginIndex() {
             paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
           },
         ]}
-        colors={["#0B2440", "#155E9E", "#2A7FBF"]}
+        colors={["#0B2440", "#155E9E", "#1A3358"]}
         start={[0, 1]}
         end={[1, 0]}
       >
