@@ -1,4 +1,5 @@
 import {
+  ElectricDeviceData,
   MessageHandler,
   MessageQueue,
   MessageType,
@@ -95,19 +96,65 @@ const createMessageHandlers = (set: any): MessageHandler[] => [
 ];
 
 // 处理消息队列的函数
-const processMessageQueue = async (handlers: MessageHandler[]) => {
+const processMessageQueue = async (
+  handlers: MessageHandler[],
+  set: (
+    state:
+      | Partial<WebSocketState>
+      | ((prev: WebSocketState) => Partial<WebSocketState>),
+  ) => void,
+) => {
   if (messageQueue.isProcessing || messageQueue.messages.length === 0) return;
   messageQueue.isProcessing = true;
   try {
     while (messageQueue.messages.length > 0) {
       const message = messageQueue.messages.shift();
       const deviceContent = message?.device_content;
-      if (message?.service_name === "smart-light" && 
-          message?.message_type === "device" && 
-          deviceContent && 
-          typeof deviceContent === 'object' &&
-          'type' in deviceContent) {
-        const handler = handlers.find(h => h.type === deviceContent.type);
+      const deviceType = deviceContent?.type;
+      const isSmartLight = message?.service_name === "smart-light";
+      // 用电量监测终端（emims）：上下线 / 数据上报 / 检测数据返回
+      const isElectricDevice =
+        typeof message?.service_name === "string" &&
+        message.service_name.includes("emims");
+      // 电量设备报警可能以 warning 消息推送，同样需要参与处理
+      const isElectricWarning =
+        isElectricDevice && message?.message_type === "warning";
+      if (
+        (isSmartLight || isElectricDevice) &&
+        (message?.message_type === "device" || isElectricWarning) &&
+        deviceContent &&
+        typeof deviceContent === 'object' &&
+        (typeof deviceType === 'string' || isElectricDevice)
+      ) {
+        // 记录最新推送，看板页面据此刷新设备状态与数据
+        if (
+          isElectricDevice ||
+          (typeof deviceType === "string" && deviceType.startsWith("emims"))
+        ) {
+          const content = deviceContent as ElectricDeviceData;
+          // 同时按 did / sn 建索引，兼容看板设备分别用 id 或 sn 匹配
+          const keys: string[] = [];
+          if (content.did !== undefined && content.did !== null) {
+            keys.push(`d:${content.did}`);
+          }
+          if (content.sn) {
+            keys.push(`s:${content.sn}`);
+          }
+          set(state => {
+            if (!keys.length) return { WS_ElectricDevice_Data: content };
+            const electricDeviceDataByKey = {
+              ...state.electricDeviceDataByKey,
+            };
+            keys.forEach(key => {
+              electricDeviceDataByKey[key] = content;
+            });
+            return { WS_ElectricDevice_Data: content, electricDeviceDataByKey };
+          });
+        }
+        const handler =
+          typeof deviceType === 'string'
+            ? handlers.find(h => h.type === deviceType)
+            : undefined;
         if (handler) {
           handler.handle(message);
         }
@@ -127,12 +174,17 @@ export const useWebSocketStore = create<WebSocketState>((set) => {
   const handlers = createMessageHandlers(set);
   
   // 使用节流包装消息处理函数
-  const throttledProcessQueue = throttle(() => processMessageQueue(handlers), 100);
+  const throttledProcessQueue = throttle(
+    () => processMessageQueue(handlers, set),
+    100,
+  );
 
   return {
     isConnected: false,
     error: null,
     WS_SmartLight_Data: null,
+    WS_ElectricDevice_Data: null,
+    electricDeviceDataByKey: {},
     WS_SingleControlResp_Data: null,
     WS_CentralParamsResp_Data: null,
     WS_SingleDatetimeResp_Data: null,
@@ -158,7 +210,13 @@ export const useWebSocketStore = create<WebSocketState>((set) => {
     disconnect: () => {
       websocketManager.disconnect();
       websocketManager.reset();
-      set({ isConnected: false, error: null, WS_SmartLight_Data: null });
+      set({
+        isConnected: false,
+        error: null,
+        WS_SmartLight_Data: null,
+        WS_ElectricDevice_Data: null,
+        electricDeviceDataByKey: {},
+      });
       // 清空消息队列
       messageQueue.messages = [];
       messageQueue.isProcessing = false;

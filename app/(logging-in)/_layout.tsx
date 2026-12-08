@@ -1,29 +1,37 @@
-import { useCustomToast } from '@/components/public/UIComponents/ToastComponent';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomToast } from "@/components/public/UIComponents/ToastComponent";
+import { useAuth } from "@/hooks/useAuth";
 import { useAreaStore } from "@/store/areaStore";
-import { DEVICE_STATUS, useEboxStore } from "@/store/eboxStore";
-import { useRunLogStore } from '@/store/runlogStore';
-import { useSmartLightStore } from "@/store/smartLightStore";
-import { useWebSocketStore } from '@/store/websocketStore';
-import { AlarmMessage } from '@/types/runlog';
-import { getToken } from '@/utils/useStorageState';
-import { Redirect, Stack } from 'expo-router';
-import React, { JSX, useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEboxStore } from "@/store/eboxStore";
+import { useRunLogStore } from "@/store/runlogStore";
+// 路灯相关监听已隐藏，如需恢复请取消下方注释
+// import { DEVICE_STATUS } from "@/store/eboxStore";
+// import { useSmartLightStore } from "@/store/smartLightStore";
+import { useWebSocketStore } from "@/store/websocketStore";
+import { AlarmMessage } from "@/types/runlog";
+import { getToken } from "@/utils/useStorageState";
+import { Redirect, Stack } from "expo-router";
+import React, { JSX, useEffect, useRef } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AuthLayout(): JSX.Element {
-  const { init, disconnect, isConnected, WS_SmartLight_Data } = useWebSocketStore();
+  const { init, disconnect, isConnected, WS_ElectricDevice_Data } =
+    useWebSocketStore();
   const { showError } = useCustomToast();
   const { isLoggedIn, isLoading, error } = useAuth();
   const { initializeEboxTree } = useEboxStore();
-  const { initializeSmartLightTree } = useSmartLightStore();
+  // 路灯设备初始化已隐藏
+  // const { initializeSmartLightTree } = useSmartLightStore();
   const { fetchAreaList } = useAreaStore();
   const { addAlarm } = useRunLogStore();
   const insets = useSafeAreaInsets();
+  // 记录已处理过的电量设备推送，避免同一条推送重复生成报警
+  const lastElectricPushRef = useRef<typeof WS_ElectricDevice_Data>(null);
+  // 路灯（smart-light）报警监听已隐藏，如需恢复请取消下方注释
+  /*
   // 监听 WebSocket 报警数据
   useEffect(() => {
-    if (WS_SmartLight_Data?.type === "warning"&& isConnected) {
+    if (WS_SmartLight_Data?.type === "warning" && isConnected) {
       const deviceInfo = {
         online: WS_SmartLight_Data.data?.online ?? true,
         open: WS_SmartLight_Data.data?.open ?? false,
@@ -32,12 +40,13 @@ export default function AuthLayout(): JSX.Element {
       };
 
       // 根据状态确定模块
-      const deviceStatus = Object.values(DEVICE_STATUS).find((status) =>
-        status.condition(deviceInfo)
-      ) || DEVICE_STATUS.ONLINE;
+      const deviceStatus =
+        Object.values(DEVICE_STATUS).find((status) =>
+          status.condition(deviceInfo),
+        ) || DEVICE_STATUS.ONLINE;
 
       // 添加报警记录
-      const newAlarm: Omit<AlarmMessage, 'id' | 'isRead' | 'timestamp'> = {
+      const newAlarm: Omit<AlarmMessage, "id" | "isRead" | "timestamp"> = {
         title: `${WS_SmartLight_Data.deviceName || ""} - ${WS_SmartLight_Data.data?.eventType || "报警"}`,
         content: `设备状态: ${WS_SmartLight_Data.data?.description || "无描述"}\n操作模式: ${WS_SmartLight_Data.data?.mode || "未知"}\n操作时间: ${WS_SmartLight_Data.data?.optTime || "未知"}`,
         type: "alarm",
@@ -72,19 +81,91 @@ export default function AuthLayout(): JSX.Element {
       addAlarm(newAlarm);
     }
   }, [WS_SmartLight_Data, isConnected, addAlarm]);
+  */
+
+  // 监听电量设备（emims）报警推送，每条报警推送生成一条实时报警
+  useEffect(() => {
+    const payload = WS_ElectricDevice_Data;
+    if (!isConnected || !payload || payload === lastElectricPushRef.current) {
+      return;
+    }
+    lastElectricPushRef.current = payload;
+
+    const raw = (payload.data ?? {}) as Record<string, any>;
+    const typeText =
+      typeof payload.type === "string" ? payload.type.toLowerCase() : "";
+    const isAlarm =
+      typeText.includes("warn") ||
+      raw.warn === true ||
+      raw.isWarn === true ||
+      raw.isAlarm === true;
+    if (!isAlarm) return;
+
+    const sn = payload.sn || raw.sn || "";
+    const deviceName = payload.deviceName || raw.name || "";
+    const eventType = raw.eventType || "设备报警";
+    const alarmDesc = raw.alarmDesc || raw.reportTypeName || "设备报警";
+    const description =
+      raw.description || raw.alarmDesc || raw.runDescription || "无描述";
+    const mode = raw.modeName || raw.mode || "未知";
+    const reportTime = raw.reportTime || raw.timeStamp || raw.deviceTime || "";
+
+    const newAlarm: Omit<AlarmMessage, "id" | "isRead" | "timestamp"> = {
+      title: `${deviceName || sn || "电量设备"} - ${eventType}`,
+      content: `设备状态: ${description}\n报警类型: ${alarmDesc}\n运行模式: ${mode}\n上报时间: ${reportTime || "未知"}`,
+      type: "alarm",
+      module: "设备报警",
+      status: "pending",
+      sn,
+      deviceName,
+      data: {
+        phase3Voltage: Array.isArray(raw.phase3Voltage)
+          ? raw.phase3Voltage
+          : Array.isArray(raw.voltage)
+            ? raw.voltage
+            : [],
+        phase3Electric: Array.isArray(raw.phase3Electric)
+          ? raw.phase3Electric
+          : Array.isArray(raw.electricity)
+            ? raw.electricity
+            : [],
+        power: typeof raw.power === "number" ? raw.power : 0,
+        dateTime: raw.dateTime || raw.deviceTime || "",
+        powerOff: raw.powerOff || "",
+        powerOn: raw.powerOn || "",
+        loops: Array.isArray(raw.loops) ? raw.loops : [],
+        ios: Array.isArray(raw.ios) ? raw.ios : [],
+        enabledWeekly: false,
+        enabledAlways: false,
+        enabledLocation: false,
+        enabledMultiple: false,
+        enabledLight: false,
+        enabledWater: false,
+        enabledOneByOne: false,
+        mode: String(mode),
+        optTime: raw.optTime || "",
+        eventType,
+        reportTime,
+        description,
+        warn: true,
+      },
+    };
+    addAlarm(newAlarm);
+  }, [WS_ElectricDevice_Data, isConnected, addAlarm]);
 
   useEffect(() => {
     const setupWebSocket = async () => {
       try {
         const token = await getToken();
-        if (token && token !== 'tokenKey' && !isConnected) {
+        if (token && token !== "tokenKey" && !isConnected) {
           init();
           initializeEboxTree();
-          initializeSmartLightTree();
+          // 路灯设备数据初始化已隐藏
+          // initializeSmartLightTree();
           fetchAreaList();
         }
       } catch (err) {
-        console.error('Failed to setup WebSocket:', err);
+        console.error("Failed to setup WebSocket:", err);
       }
     };
 
@@ -102,7 +183,7 @@ export default function AuthLayout(): JSX.Element {
   // Show loading indicator while checking authentication status
   if (isLoading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color="#0000ff" />
       </View>
     );
@@ -113,7 +194,7 @@ export default function AuthLayout(): JSX.Element {
     // console.error('认证错误:', error);
     showError({
       title: "错误信息",
-      message: "认证错误,退出登录"
+      message: "认证错误,退出登录",
     });
     return <Redirect href="/is-login" />;
   }
@@ -127,7 +208,13 @@ export default function AuthLayout(): JSX.Element {
   return (
     // <Slot/>
     <Stack>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false,contentStyle: { paddingBottom: insets.bottom } }} />
+      <Stack.Screen
+        name="(tabs)"
+        options={{
+          headerShown: false,
+          contentStyle: { paddingBottom: insets.bottom },
+        }}
+      />
       <Stack.Screen name="(modal)" options={{ headerShown: false }} />
     </Stack>
   );

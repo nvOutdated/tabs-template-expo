@@ -30,6 +30,10 @@ export interface WebSocketState {
   isConnected: boolean;
   error: Error | null;
   WS_SmartLight_Data: SmartLightData | null;
+  /** 用电量监测终端（emims）最新推送，用于看板刷新 */
+  WS_ElectricDevice_Data: ElectricDeviceData | null;
+  /** 用电量监测终端按设备缓存的最新推送，key 为 sn（无 sn 时用 did） */
+  electricDeviceDataByKey: Record<string, ElectricDeviceData>;
   WS_SingleControlResp_Data: SingleControlRespData | null;
   WS_CentralParamsResp_Data: CentralParamsRespData | null;
   WS_SingleDatetimeResp_Data: SingleDatetimeRespData | null;
@@ -69,6 +73,25 @@ export interface SmartLightData {
     description?: string;
     warn?: boolean;
     dateTimeMillis?: number;
+    [key: string]: any;
+  };
+  [key: string]: any;
+}
+
+// 用电量监测终端（emims）推送数据接口
+export interface ElectricDeviceData {
+  type?: string;
+  did?: number;
+  sn?: string;
+  deviceName?: string;
+  data?: {
+    online?: boolean;
+    open?: boolean;
+    warn?: boolean;
+    loops?: boolean[];
+    phase3Voltage?: number[];
+    phase3Electric?: number[];
+    power?: number;
     [key: string]: any;
   };
   [key: string]: any;

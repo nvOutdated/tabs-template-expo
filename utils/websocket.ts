@@ -1,4 +1,3 @@
-import { getBaseWs } from "@/constants/defaultConfig";
 import { getCurrentBaseWs } from "@/store/globalStateStore";
 import { getToken } from "@/utils/useStorageState";
 // const DEFAULT_BASE_WS = getBaseWs()
@@ -6,14 +5,13 @@ export interface WebSocketMessage {
   code: number;
   service_name: string;
   device_content: {
-    type:string;
-    did:number;
-    sn:string;
-  }|null;
+    type: string;
+    did: number;
+    sn: string;
+  } | null;
   level: string;
   message_type: string;
   system_content: object | null;
-
 }
 
 export class WebSocketManager {
@@ -30,11 +28,11 @@ export class WebSocketManager {
   public init() {
     this.initWebSocket();
   }
-  
-  private async getWebSocketUrl(): Promise<string> {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    return await getBaseWs();
-  }
+
+  // private async getWebSocketUrl(): Promise<string> {
+  //   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  //   return await getBaseWs();
+  // }
 
   private async initWebSocket() {
     try {
@@ -77,7 +75,7 @@ export class WebSocketManager {
       }
 
       // 通知所有消息处理器
-      this.messageHandlers.forEach(handler => handler(message));
+      this.messageHandlers.forEach((handler) => handler(message));
     } catch (error) {
       console.log("[WebSocket] 消息处理错误:", error);
     }
@@ -86,7 +84,7 @@ export class WebSocketManager {
   private handleError(error: any) {
     console.log("[WebSocket] 连接错误:", error);
     this.notifyStatusChange(false);
-    
+
     if (this.retries < this.maxRetries) {
       this.retries++;
       this.reconnectTimer = setTimeout(() => {
@@ -142,7 +140,7 @@ export class WebSocketManager {
   }
 
   public removeMessageHandler(handler: (message: WebSocketMessage) => void) {
-    this.messageHandlers = this.messageHandlers.filter(h => h !== handler);
+    this.messageHandlers = this.messageHandlers.filter((h) => h !== handler);
   }
 
   public addStatusHandler(handler: (isConnected: boolean) => void) {
@@ -150,11 +148,11 @@ export class WebSocketManager {
   }
 
   public removeStatusHandler(handler: (isConnected: boolean) => void) {
-    this.statusHandlers = this.statusHandlers.filter(h => h !== handler);
+    this.statusHandlers = this.statusHandlers.filter((h) => h !== handler);
   }
 
   private notifyStatusChange(isConnected: boolean) {
-    this.statusHandlers.forEach(handler => handler(isConnected));
+    this.statusHandlers.forEach((handler) => handler(isConnected));
   }
 
   public disconnect() {

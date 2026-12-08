@@ -1,7 +1,8 @@
-import { LinearGradient } from "expo-linear-gradient";
 import Icon from "@expo/vector-icons/FontAwesome";
+import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -13,21 +14,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
 // import { useAuthStore } from "@/store/auther";
 import { useCustomToast } from "@/components/public/UIComponents/ToastComponent";
 import { getCurrentBaseUrl } from "@/store/globalStateStore";
 import { getUserInfo, saveToken, saveUserInfo } from "@/utils/useStorageState";
 import { router } from "expo-router";
 import { md5 } from "js-md5";
-const kabuda = require("@/assets/images/images/kabuda.png");
-const sharkHot = require("@/assets/images/images/sharkHot.png");
+const logo = require("@/assets/images/loginLogo/logo.png");
 // const md5 = require('md5');
 // const default_url = 'http://182.99.177.29:48099'
 export default function LoginIndex() {
@@ -35,10 +28,9 @@ export default function LoginIndex() {
   const { showError } = useCustomToast();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [loginFailed, setLoginFailed] = useState(false);
   const [rememberPassword, setRememberPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [iskabuda, setIskabuda] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState(false);
   const DEFAULT_BASE_URL = getCurrentBaseUrl();
   const loginForm = {
     username: "",
@@ -47,23 +39,6 @@ export default function LoginIndex() {
     client_id: "6eafe0d2-f2ab-4cdb-b829-6d4555c60b41",
     client_secret: "123456",
   };
-  // 替换原来的动画实现
-  const rotation = useSharedValue(0);
-
-  useEffect(() => {
-    rotation.value = withRepeat(
-      withTiming(360, {
-        duration: 6000,
-        easing: Easing.linear,
-      }),
-      -1, // 无限循环
-      false, // 不反向
-    );
-  }, []);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}deg` }],
-  }));
 
   // 从存储中获取保存的用户信息
   useEffect(() => {
@@ -79,12 +54,11 @@ export default function LoginIndex() {
   }, []);
 
   const login = async () => {
-    if (username === "" || password === "") {
-      setLoginFailed(true);
-      return;
-    }
-    setLoginFailed(false);
-
+    if (isLoading) return;
+    setIsLoading(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    let success = false;
     try {
       loginForm.username = username;
       loginForm.password = md5(password);
@@ -109,6 +83,7 @@ export default function LoginIndex() {
           Accept: "application/json",
         },
         body: formBody,
+        signal: controller.signal,
       });
 
       const responseText = await response.text();
@@ -136,10 +111,11 @@ export default function LoginIndex() {
 
         if (responseData && responseData.access_token) {
           await saveToken(responseData.access_token);
+          success = true;
           console.log("Login successful, token saved");
 
           setTimeout(() => {
-            router.replace("/(logging-in)/(tabs)/(devices)/ebox");
+            router.replace("/(logging-in)/(tabs)/(dataBoard)");
           }, 500);
         } else {
           // console.error("No access token in response:", responseData);
@@ -158,15 +134,19 @@ export default function LoginIndex() {
           title: "登录失败",
           message: errorMessage,
         });
-        setLoginFailed(true);
       }
     } catch (error) {
       console.error("Login request error:", error);
-      setLoginFailed(true);
+      const isTimeout = (error as Error)?.name === "AbortError";
       showError({
         title: "登录失败",
-        message: `网络请求错误，请检查网络连接或稍后再试${DEFAULT_BASE_URL},${error}`,
+        message: isTimeout
+          ? "网络请求超时，请检查网络连接或稍后再试"
+          : `网络请求错误，请检查网络连接或稍后再试${DEFAULT_BASE_URL},${error}`,
       });
+    } finally {
+      clearTimeout(timeoutId);
+      if (!success) setIsLoading(false);
     }
   };
 
@@ -175,10 +155,6 @@ export default function LoginIndex() {
 
   const handleLongPressLogo = () => {
     router.push("/change-ip");
-  };
-  const handleChangeImage = () => {
-    const changeiIskabuda = !iskabuda;
-    setIskabuda(changeiIskabuda);
   };
   return (
     <KeyboardAvoidingView
@@ -193,45 +169,38 @@ export default function LoginIndex() {
             paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
           },
         ]}
-        colors={iskabuda ? ["#0F55A1", "#4ade80"] : ["#EC407A", "#7B1FA2"]}
+        colors={["#0B2440", "#155E9E", "#2A7FBF"]}
         start={[0, 1]}
         end={[1, 0]}
       >
-        <StatusBar
-          // backgroundColor={loginFailed ? "#ff4d4d" : "#4ade80"}
-          // barStyle="light-content"
-          backgroundColor="transparent"
-          translucent={true}
-        />
+        <StatusBar backgroundColor="transparent" translucent={true} />
+        <View style={styles.logoWrapper}>
+          <Image source={logo} style={styles.logo} resizeMode="contain" />
+          <View style={styles.companyTextWrapper}>
+            <Text style={styles.companyName}>四川蜀道华晟建设有限公司</Text>
+            <Text style={styles.companyNameEn}>
+              SICHUAN SHUDAO HUASHENG CONSTRUCTION CO., LTD.
+            </Text>
+          </View>
+        </View>
         <TouchableOpacity
           onLongPress={handleLongPressLogo}
-          onPress={handleChangeImage}
           delayLongPress={2000}
           activeOpacity={0.7}
+          style={styles.avatarWrapper}
         >
-          {/* <Animated.View 
-            style={[
-              styles.logoContainer,
-              animatedStyle
-            ]}
-          >
-            <Image
-              source={iskabuda?kabuda:sharkHot}
-              style={styles.logo}
-            />
-          </Animated.View> */}
-          <View style={styles.logoContainer}>
-            <Image source={iskabuda ? kabuda : sharkHot} style={styles.logo} />
+          <View style={styles.avatar}>
+            <Icon name="user" size={36} color="#fff" />
           </View>
         </TouchableOpacity>
         <View style={styles.card}>
-          <Text style={styles.title}>Welcome Bro</Text>
+          <Text style={styles.title}>用户登录</Text>
           <View style={styles.inputContainer}>
             <View style={styles.inputWithIcon}>
               <Icon name="user" size={20} color="#fff" style={styles.icon} />
               <TextInput
                 style={styles.input}
-                placeholder="Username"
+                placeholder="用户名"
                 placeholderTextColor="#aaa"
                 value={username}
                 onChangeText={setUsername}
@@ -244,7 +213,7 @@ export default function LoginIndex() {
               <TextInput
                 ref={passwordInputRef}
                 style={styles.input}
-                placeholder="Password"
+                placeholder="密码"
                 placeholderTextColor="#aaa"
                 value={password}
                 onChangeText={setPassword}
@@ -274,19 +243,27 @@ export default function LoginIndex() {
                 trackColor={{ false: "#767577", true: "#81b0ff" }}
                 thumbColor={rememberPassword ? "#007AFF" : "#f4f3f4"}
               />
-              <Text style={styles.rememberText}>remeber number</Text>
+              <Text style={styles.rememberText}>记住密码</Text>
             </View>
           </View>
 
-          <TouchableOpacity style={styles.button} onPress={login}>
-            <Text style={styles.buttonText}>Login</Text>
+          <TouchableOpacity
+            style={[styles.button, isLoading && styles.buttonDisabled]}
+            onPress={login}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>登录</Text>
+            )}
           </TouchableOpacity>
         </View>
-        <View style={styles.footer}>
+        {/*  <View style={styles.footer}>
           <Text style={styles.footerText}>
             Created By XDD 2025-{new Date().getFullYear()}.
           </Text>
-        </View>
+        </View> */}
       </LinearGradient>
     </KeyboardAvoidingView>
   );
@@ -301,17 +278,48 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  logoContainer: {
-    width: 160,
-    height: 160,
-    marginBottom: 40,
+  logoWrapper: {
+    width: "100%",
+    paddingHorizontal: 24,
+    marginBottom: 20,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
   },
   logo: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
+    width: 48,
+    height: 48,
+    marginRight: 6,
+  },
+  companyTextWrapper: {
+    flexShrink: 1,
+  },
+  companyName: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#fff",
+    textAlign: "center",
+    letterSpacing: 0.5,
+  },
+  companyNameEn: {
+    fontSize: 8,
+    color: "rgba(255, 255, 255, 0.85)",
+    textAlign: "center",
+    marginTop: 8,
+    letterSpacing: 0.5,
+  },
+  avatarWrapper: {
+    marginBottom: 20,
+  },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "rgba(0, 0, 0, 0.35)",
+    borderWidth: 2,
+    borderColor: "rgba(255, 255, 255, 0.6)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   card: {
     borderRadius: 20,
@@ -331,7 +339,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    marginBottom: 20,
+    marginVertical: 20,
     textAlign: "center",
     color: "#fff",
   },
@@ -359,6 +367,9 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 18,
     fontWeight: "600",
+  },
+  buttonDisabled: {
+    opacity: 0.7,
   },
   inputWithIcon: {
     flexDirection: "row",

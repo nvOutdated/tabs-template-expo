@@ -1,25 +1,22 @@
 import { AlarmBadge } from "@/components/runlog/AlarmBadge";
-import {
-  useCurrentTheme,
-  useTheme,
-} from "@/components/ui/theme/ThemeProvider";
-import Feather from "@expo/vector-icons/Feather";
+import { useCurrentTheme, useTheme } from "@/components/ui/theme/ThemeProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Tabs, useSegments } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 
 // 提取并优化 TabBarBackground 组件，使用 memo 避免不必要的重渲染
 const TabBarBackground = memo(
   ({
     isHomePage,
+    isDataBoard,
     isLandscape,
     currentTheme,
     theme,
   }: {
     isHomePage: boolean;
+    isDataBoard: boolean;
     isLandscape: boolean;
     currentTheme: any;
     theme: string;
@@ -51,16 +48,30 @@ const TabBarBackground = memo(
       [],
     );
 
+    // 首页看板为深色大屏风格，tabBar 使用同色系背景
+    const darkBarStyle = useMemo(
+      () => ({
+        width: "100%" as const,
+        height: "100%" as const,
+        backgroundColor: "rgba(3,10,28,0.92)",
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: "rgba(99,179,255,0.28)",
+      }),
+      [],
+    );
+
     return (
       <View style={containerStyle}>
-        {isHomePage && (
+        {isDataBoard ? (
+          <View style={darkBarStyle} />
+        ) : isHomePage ? (
           <LinearGradient
             colors={gradientColors as any}
             style={gradientStyle as any}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
           />
-        )}
+        ) : null}
       </View>
     );
   },
@@ -78,6 +89,12 @@ export default function TabLoggingLayout() {
   // 检查当前是否在首页 - 使用 useMemo 缓存结果
   const isHomePage = useMemo(
     () => segments.includes("(firstPage)" as never),
+    [segments],
+  );
+
+  // 看板首页使用深色 tabBar 背景
+  const isDataBoard = useMemo(
+    () => segments.includes("(dataBoard)" as never),
     [segments],
   );
 
@@ -112,12 +129,13 @@ export default function TabLoggingLayout() {
     () => (
       <TabBarBackground
         isHomePage={isHomePage}
+        isDataBoard={isDataBoard}
         isLandscape={isLandscape}
         currentTheme={currentTheme}
         theme={theme}
       />
     ),
-    [isHomePage, isLandscape, currentTheme, theme],
+    [isHomePage, isDataBoard, isLandscape, currentTheme, theme],
   );
 
   // 使用 useMemo 缓存 screenOptions，优化性能配置
@@ -148,47 +166,33 @@ export default function TabLoggingLayout() {
   // 预计算图标尺寸，避免条件渲染
   const iconSizes = useMemo(
     () => ({
-      home: isLandscape ? 30 : 20,
-      default: 20,
       focused: 25,
       unfocused: 18,
     }),
-    [isLandscape],
+    [],
   );
 
-  // 使用 useCallback 缓存图标渲染函数，优化尺寸计算
   const renderHomeIcon = useCallback(
     ({ color, focused }: any) => (
       <Ionicons
         name={focused ? "home" : "home-outline"}
         color={color}
-        size={iconSizes.home}
-      />
-    ),
-    [iconSizes.home],
-  );
-
-  const renderDevicesIcon = useCallback(
-    ({ color, focused }: any) => (
-      <MaterialIcons
-        name="devices"
-        color={color}
         size={focused ? iconSizes.focused : iconSizes.unfocused}
       />
     ),
     [iconSizes.focused, iconSizes.unfocused],
   );
 
-  const renderGisIcon = useCallback(
-    ({ color, focused }: any) => (
-      <Feather
-        name="map-pin"
-        color={color}
-        size={focused ? iconSizes.focused : iconSizes.unfocused}
-      />
-    ),
-    [iconSizes.focused, iconSizes.unfocused],
-  );
+  // const renderGisIcon = useCallback(
+  //   ({ color, focused }: any) => (
+  //     <Feather
+  //       name="map-pin"
+  //       color={color}
+  //       size={focused ? iconSizes.focused : iconSizes.unfocused}
+  //     />
+  //   ),
+  //   [iconSizes.focused, iconSizes.unfocused],
+  // );
 
   const renderRunlogIcon = useCallback(
     ({ color, focused }: any) => (
@@ -216,39 +220,50 @@ export default function TabLoggingLayout() {
   );
 
   return (
-    <Tabs screenOptions={screenOptions}>
-      {/*  <Tabs.Screen
+    <Tabs initialRouteName="(dataBoard)" screenOptions={screenOptions}>
+      <Tabs.Screen
+        name="(dataBoard)"
+        options={{
+          title: "首页",
+          tabBarIcon: renderHomeIcon,
+          tabBarActiveTintColor: "#63b3ff",
+          tabBarInactiveTintColor: "#8193b5",
+        }}
+      />
+      <Tabs.Screen
         name="(firstPage)"
         options={{
-          title: "Home",
-          tabBarIcon: renderHomeIcon,
+          // title: "Home",
+          // tabBarIcon: renderHomeIcon,
+          href: null,
         }}
-      /> */}
+      />
       <Tabs.Screen
         name="(devices)"
         options={{
-          title: "devices",
-          tabBarIcon: renderDevicesIcon,
+          // 该项目不需要设备 tab，直接隐藏
+          href: null,
         }}
       />
-      {/*       <Tabs.Screen
+      <Tabs.Screen
         name="(gis)"
         options={{
-          title: "GIS",
-          tabBarIcon: renderGisIcon,
+          // title: "GIS",
+          // tabBarIcon: renderGisIcon,
+          href: null,
         }}
-      /> */}
+      />
       <Tabs.Screen
         name="(runlog)"
         options={{
-          title: "runLog",
+          title: "运行日志",
           tabBarIcon: renderRunlogIcon,
         }}
       />
       <Tabs.Screen
         name="(personal)"
         options={{
-          title: "person",
+          title: "个人中心",
           tabBarIcon: renderPersonIcon,
         }}
       />

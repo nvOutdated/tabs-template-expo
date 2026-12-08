@@ -11,6 +11,11 @@ export default function ModalLayout() {
             <Stack.Screen name="messageModal" options={{ headerShown: true }} />
             <Stack.Screen name="configuration" options={{ headerShown: false }} />
             <Stack.Screen name='addDeviceModal' options={{headerShown:false}}></Stack.Screen>
+            <Stack.Screen name="dataBoardDevices" options={{ headerShown: false }} />
+            <Stack.Screen
+                name="dataBoardDeviceDetail"
+                options={{ headerShown: false, animation: 'slide_from_right' }}
+            />
         </Stack>
     );
 }

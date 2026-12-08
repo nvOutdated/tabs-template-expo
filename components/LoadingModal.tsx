@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, Modal, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import React, { useEffect, useRef } from "react";
+import { ActivityIndicator, Modal, Text, View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 interface LoadingModalProps {
   visible: boolean;
@@ -30,14 +30,14 @@ const LoadingModal: React.FC<LoadingModalProps> = ({ visible }) => {
       animationType="fade"
       statusBarTranslucent
     >
-      <Animated.View 
+      <Animated.View
         entering={FadeIn.duration(100)}
         exiting={FadeOut.duration(100)}
         className="flex-1 justify-center items-center bg-black/50"
       >
         <View className="bg-white rounded-2xl p-6 items-center">
           <ActivityIndicator size="large" color="#0000ff" />
-          <Text className='mt-1 '>waiting bro!</Text>
+          <Text className="mt-1 ">加载中...</Text>
         </View>
         {/* <View >
           <Text>waiting bro!</Text>
@@ -47,4 +47,4 @@ const LoadingModal: React.FC<LoadingModalProps> = ({ visible }) => {
   );
 };
 
-export default LoadingModal; 
+export default LoadingModal;

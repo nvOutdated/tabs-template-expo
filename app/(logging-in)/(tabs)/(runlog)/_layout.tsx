@@ -1,10 +1,21 @@
+import ElectricDeviceLog from "@/components/runlog/ElectricDeviceLog";
 import { useCurrentTheme } from "@/components/ui/theme/ThemeProvider";
-import { createMaterialTopTabNavigator, MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
+import {
+  createMaterialTopTabNavigator,
+  MaterialTopTabBarProps,
+} from "@react-navigation/material-top-tabs";
 import { useMemo } from "react";
-import { Dimensions, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import {
+  Dimensions,
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AlarmScreen from "./alarm";
-import LogScreen from "./lampLog";
+// 路灯日志已隐藏，保留文件以便后续恢复
+// import LogScreen from "./lampLog";
 
 const Tab = createMaterialTopTabNavigator();
 const { width } = Dimensions.get("window");
@@ -12,29 +23,33 @@ const { width } = Dimensions.get("window");
 // 定义tab标题
 const TAB_CONFIG = [
   { name: "alarm", title: "实时报警" },
-  { name: "lampLog", title: "路灯日志" },
-
+  // { name: "lampLog", title: "路灯日志" },
+  { name: "electricLog", title: "配电箱日志" },
 ] as const;
 
 // 自定义TabBar组件
-function CustomTabBar({ state, descriptors, navigation }: MaterialTopTabBarProps) {
+function CustomTabBar({
+  state,
+  descriptors,
+  navigation,
+}: MaterialTopTabBarProps) {
   const currentTheme = useCurrentTheme();
   const insets = useSafeAreaInsets();
-  
+
   const tabWidth = useMemo(() => {
-    const availableWidth = width * 0.2;
-    return availableWidth;
+    // 每个 tab 占 1/4 屏宽，左右各留 4 的间距
+    return width * 0.25 - 8;
   }, []);
 
   return (
     <View
       style={{
-        flexDirection: 'row',
-        backgroundColor: 'transparent',
+        flexDirection: "row",
+        backgroundColor: "transparent",
         height: 35,
         width: width * 0.5,
         marginTop: insets.top - 5,
-        justifyContent: 'center',
+        justifyContent: "center",
       }}
     >
       {state.routes.map((route, index) => {
@@ -44,7 +59,7 @@ function CustomTabBar({ state, descriptors, navigation }: MaterialTopTabBarProps
 
         const onPress = () => {
           const event = navigation.emit({
-            type: 'tabPress',
+            type: "tabPress",
             target: route.key,
             canPreventDefault: true,
           });
@@ -55,8 +70,9 @@ function CustomTabBar({ state, descriptors, navigation }: MaterialTopTabBarProps
         };
 
         // 从配置中获取标题
-        const tabConfig = TAB_CONFIG.find(tab => tab.name === route.name);
-        const displayLabel = typeof label === 'string' ? label : (tabConfig?.title || route.name);
+        const tabConfig = TAB_CONFIG.find((tab) => tab.name === route.name);
+        const displayLabel =
+          typeof label === "string" ? label : tabConfig?.title || route.name;
 
         return (
           <View
@@ -64,24 +80,26 @@ function CustomTabBar({ state, descriptors, navigation }: MaterialTopTabBarProps
             style={{
               width: tabWidth,
               height: 36,
-              justifyContent: 'center',
-              alignItems: 'center',
+              justifyContent: "center",
+              alignItems: "center",
               marginHorizontal: 4,
             }}
           >
             <TouchableOpacity
               onPress={onPress}
               style={{
-                width: '100%',
-                height: '100%',
-                justifyContent: 'center',
-                alignItems: 'center',
+                width: "100%",
+                height: "100%",
+                justifyContent: "center",
+                alignItems: "center",
               }}
               activeOpacity={1}
             >
               <Text
                 style={{
-                  color: isFocused ? currentTheme.activeTint : currentTheme.inactiveTint,
+                  color: isFocused
+                    ? currentTheme.activeTint
+                    : currentTheme.inactiveTint,
                   fontSize: isFocused ? 16 : 14,
                   fontWeight: isFocused ? "600" : "400",
                   textTransform: "none",
@@ -126,7 +144,9 @@ export default function TabRunLogLayout() {
             options={{
               title: tab.title,
             }}
-            component={tab.name === "lampLog" ? LogScreen : AlarmScreen}
+            component={
+              tab.name === "electricLog" ? ElectricDeviceLog : AlarmScreen
+            }
           />
         ))}
       </Tab.Navigator>
