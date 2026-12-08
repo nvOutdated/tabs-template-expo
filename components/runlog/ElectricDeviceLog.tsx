@@ -1,23 +1,11 @@
 import {
-  DATA_TYPE_NAMES,
   getElectricRunDataList,
   type ElectricRunData,
   type ElectricRunDataParams,
 } from '@/api/electricDevices/electricLogs';
-import {
-  formatMetric,
-  formatPhaseText,
-  joinText,
-} from '@/components/dataBoard/utils';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import React, {
-  memo,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -27,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import ElectricRunCard from './ElectricRunCard';
 
 const PAGE_SIZE = 10;
 
@@ -42,121 +31,6 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
 const formatDay = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
-function Balls({ values }: { values?: boolean[] }) {
-  if (!Array.isArray(values) || values.length === 0) {
-    return <Text style={styles.ballsEmpty}>--</Text>;
-  }
-  return (
-    <View style={styles.ballsRow}>
-      {values.map((enabled, index) => (
-        <View
-          key={index}
-          style={[styles.ball, enabled ? styles.ballOn : styles.ballOff]}
-        >
-          <Text style={styles.ballText}>{index + 1}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-function GridItem({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string;
-  tone?: string;
-}) {
-  return (
-    <View style={styles.gridItem}>
-      <Text style={styles.gridLabel}>{label}</Text>
-      <Text
-        style={[styles.gridValue, tone ? { color: tone } : null]}
-        numberOfLines={2}
-      >
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-const LogCard = memo(({ item }: { item: ElectricRunData }) => (
-  <View style={styles.card} className="bg-background-50">
-    <View style={styles.cardHeader}>
-      <Text style={styles.deviceName} numberOfLines={1}>
-        {item.name || item.sn || '--'}
-      </Text>
-      <View
-        style={[styles.tag, item.isAlarm ? styles.tagAlarm : styles.tagNormal]}
-      >
-        <Text
-          style={[
-            styles.tagText,
-            item.isAlarm ? styles.tagTextAlarm : styles.tagTextNormal,
-          ]}
-        >
-          {item.isAlarm ? '告警' : '正常'}
-        </Text>
-      </View>
-    </View>
-
-    <View style={styles.grid}>
-      <GridItem label="设备编号" value={item.sn || '--'} />
-      <GridItem
-        label="运行描述"
-        value={item.alarmDesc || '--'}
-        tone={item.isAlarm ? '#f56c6c' : '#52c41a'}
-      />
-      <GridItem label="三相电压" value={formatPhaseText(item.voltage, 'V')} />
-      <GridItem
-        label="三相电流"
-        value={formatPhaseText(item.electricity, 'A')}
-      />
-      <GridItem
-        label="有功功率"
-        value={formatPhaseText(item.power, 'W')}
-      />
-      <GridItem
-        label="功率因数"
-        value={formatPhaseText(item.powerFactor)}
-      />
-      <GridItem label="设备温度" value={formatMetric(item.temperature, '℃')} />
-      <GridItem label="信号强度" value={formatMetric(item.networkSignal)} />
-      <GridItem label="总用电量" value={formatMetric(item.total, 'kW·h')} />
-      <GridItem label="电网频率" value={formatMetric(item.frequency, 'Hz')} />
-      <GridItem label="运行模式" value={item.modeName || '--'} />
-      <GridItem
-        label="数据类型"
-        value={DATA_TYPE_NAMES[item.dataType] ?? '--'}
-      />
-    </View>
-
-    <View style={styles.ioRow}>
-      <Text style={styles.ioLabel}>输入开关量</Text>
-      <Balls values={item.ios} />
-    </View>
-    <View style={styles.ioRow}>
-      <Text style={styles.ioLabel}>输出控制</Text>
-      <Balls values={item.loops} />
-    </View>
-
-    <View style={styles.footer}>
-      <Text style={styles.footerText}>
-        上报类型：{joinText(item.reportTypeName, item.reportTime)}
-      </Text>
-      <Text style={styles.footerText}>
-        动作方式：{joinText(item.controlModeName, item.controlTime)}
-      </Text>
-      <Text style={styles.footerText}>设备时间：{item.deviceTime || '--'}</Text>
-      <Text style={styles.footerText}>入库时间：{item.createdAt || '--'}</Text>
-    </View>
-  </View>
-));
-
-LogCard.displayName = 'LogCard';
 
 const ElectricDeviceLog: React.FC = () => {
   const [alarmFilter, setAlarmFilter] = useState<AlarmFilter>('all');
@@ -358,7 +232,7 @@ const ElectricDeviceLog: React.FC = () => {
         ref={flatListRef}
         data={logs}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => <LogCard item={item} />}
+        renderItem={({ item }) => <ElectricRunCard item={item} />}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.listContent,
@@ -471,118 +345,6 @@ const styles = StyleSheet.create({
   },
   emptyContent: {
     flexGrow: 1,
-  },
-  card: {
-    marginBottom: 8,
-    padding: 12,
-    borderRadius: 8,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  deviceName: {
-    flex: 1,
-    marginRight: 8,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#303133',
-  },
-  tag: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  tagAlarm: {
-    backgroundColor: '#fef0f0',
-  },
-  tagNormal: {
-    backgroundColor: '#f0f9eb',
-  },
-  tagText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  tagTextAlarm: {
-    color: '#f56c6c',
-  },
-  tagTextNormal: {
-    color: '#52c41a',
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: 4,
-  },
-  gridItem: {
-    width: '50%',
-    paddingVertical: 4,
-    paddingRight: 6,
-  },
-  gridLabel: {
-    fontSize: 11,
-    color: '#909399',
-    marginBottom: 2,
-  },
-  gridValue: {
-    fontSize: 13,
-    color: '#303133',
-  },
-  ioRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 6,
-  },
-  ioLabel: {
-    width: 76,
-    fontSize: 11,
-    color: '#909399',
-  },
-  ballsRow: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 4,
-  },
-  ballsEmpty: {
-    fontSize: 13,
-    color: '#303133',
-  },
-  ball: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ballOn: {
-    backgroundColor: '#409eff',
-  },
-  ballOff: {
-    backgroundColor: '#9e9e9e',
-  },
-  ballText: {
-    color: '#ffffff',
-    fontSize: 9,
-    fontWeight: 'bold',
-  },
-  footer: {
-    marginTop: 8,
-    paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#ebeef5',
-    gap: 3,
-  },
-  footerText: {
-    fontSize: 11,
-    color: '#606266',
   },
   empty: {
     flex: 1,

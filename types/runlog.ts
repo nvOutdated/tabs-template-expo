@@ -9,6 +9,8 @@ export interface AlarmMessage {
   status: 'pending' | 'processing' | 'completed';
   sn: string;
   deviceName: string;
+  /** 电量设备推送原始数据，用于按运行日志口径展示参数 */
+  deviceData?: Record<string, any>;
   data: {
     phase3Voltage: number[];
     phase3Electric: number[];

@@ -2,24 +2,23 @@ import {
   detectBoardTerminal,
   emergencyShutdownBoardTerminal,
   type BoardTerminalItem,
-} from '@/api/dataBoard/dataBoardApi';
-import type { DeviceStatus } from '@/components/dataBoard/DetailCard';
+} from "@/api/dataBoard/dataBoardApi";
+import type { DeviceStatus } from "@/components/dataBoard/DetailCard";
 import {
   formatMetric,
-  formatPhaseText,
   getDeviceStatus,
   joinText,
   pickTerminalPush,
   toTerminalPatch,
-} from '@/components/dataBoard/utils';
-import { RemoveTipModal } from '@/components/public/publicModal/removeTipmodal';
-import { showMessageModal } from '@/components/ui/MessageGlobalModal';
-import useLoadingStore from '@/store/loadingStore';
-import { useWebSocketStore } from '@/store/websocketStore';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useLocalSearchParams } from 'expo-router';
-import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+} from "@/components/dataBoard/utils";
+import { RemoveTipModal } from "@/components/public/publicModal/removeTipmodal";
+import { showMessageModal } from "@/components/ui/MessageGlobalModal";
+import useLoadingStore from "@/store/loadingStore";
+import { useWebSocketStore } from "@/store/websocketStore";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { router, useLocalSearchParams } from "expo-router";
+import type { ReactNode } from "react";
+import { useMemo, useState } from "react";
 import {
   ImageBackground,
   ScrollView,
@@ -28,16 +27,16 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const backgroundImage = require('@/components/dataBoard/assets/background.png');
+const backgroundImage = require("@/components/dataBoard/assets/background.png");
 
 const STATUS_META: Record<DeviceStatus, { label: string; color: string }> = {
-  on: { label: '开启', color: '#fad500' },
-  online: { label: '在线', color: '#43d98b' },
-  offline: { label: '离线', color: '#98a4bd' },
-  fault: { label: '故障', color: '#ff6b6b' },
+  on: { label: "开启", color: "#fad500" },
+  online: { label: "在线", color: "#43d98b" },
+  offline: { label: "离线", color: "#98a4bd" },
+  fault: { label: "故障", color: "#ff6b6b" },
 };
 
 function InfoRow({
@@ -52,7 +51,7 @@ function InfoRow({
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
-      {typeof value === 'string' ? (
+      {typeof value === "string" ? (
         <Text
           style={[styles.rowValue, tone ? { color: tone } : null]}
           numberOfLines={2}
@@ -62,6 +61,31 @@ function InfoRow({
       ) : (
         <View style={styles.rowNode}>{value}</View>
       )}
+    </View>
+  );
+}
+
+/** A/B/C 三相数值横向三列，三色区分，跨行按列对齐 */
+const PHASE_COLORS = ["#ffd54a", "#43d98b", "#ff6b6b"];
+
+function PhaseRow({
+  values,
+  unit = "",
+}: {
+  values?: (number | null)[];
+  unit?: string;
+}) {
+  return (
+    <View style={styles.phaseRow}>
+      {Array.from({ length: 3 }, (_, index) => (
+        <Text
+          key={index}
+          style={[styles.phaseValue, { color: PHASE_COLORS[index] }]}
+          numberOfLines={1}
+        >
+          {formatMetric(values?.[index], unit)}
+        </Text>
+      ))}
     </View>
   );
 }
@@ -87,7 +111,7 @@ export default function DataBoardDeviceDetail() {
   const params = useLocalSearchParams<{ device?: string; areaName?: string }>();
 
   const rawDevice = useMemo<BoardTerminalItem | null>(() => {
-    if (typeof params.device !== 'string') return null;
+    if (typeof params.device !== "string") return null;
     try {
       return JSON.parse(params.device) as BoardTerminalItem;
     } catch {
@@ -113,7 +137,7 @@ export default function DataBoardDeviceDetail() {
     [payload],
   );
 
-  const status = terminal ? getDeviceStatus(terminal) : 'offline';
+  const status = terminal ? getDeviceStatus(terminal) : "offline";
   const statusMeta = STATUS_META[status];
   const { showLoading, hideLoading } = useLoadingStore();
   const [shutdownVisible, setShutdownVisible] = useState(false);
@@ -125,15 +149,18 @@ export default function DataBoardDeviceDetail() {
       showLoading();
       const res = await detectBoardTerminal({ ids: [terminal.id] });
       if (res?.code === 200) {
-        showMessageModal({ type: 'success', message: '检测命令已发送' });
+        showMessageModal({ type: "success", message: "检测命令已发送" });
       } else {
         showMessageModal({
-          type: 'error',
-          message: res?.message || '检测命令发送失败',
+          type: "error",
+          message: res?.message || "检测命令发送失败",
         });
       }
     } catch {
-      showMessageModal({ type: 'error', message: '网络异常，检测命令发送失败' });
+      showMessageModal({
+        type: "error",
+        message: "网络异常，检测命令发送失败",
+      });
     } finally {
       hideLoading();
     }
@@ -149,17 +176,17 @@ export default function DataBoardDeviceDetail() {
         ids: [terminal.id],
       });
       if (res?.code === 200) {
-        showMessageModal({ type: 'success', message: '紧急关停命令已发送' });
+        showMessageModal({ type: "success", message: "紧急关停命令已发送" });
       } else {
         showMessageModal({
-          type: 'error',
-          message: res?.message || '紧急关停命令发送失败',
+          type: "error",
+          message: res?.message || "紧急关停命令发送失败",
         });
       }
     } catch {
       showMessageModal({
-        type: 'error',
-        message: '网络异常，紧急关停命令发送失败',
+        type: "error",
+        message: "网络异常，紧急关停命令发送失败",
       });
     } finally {
       hideLoading();
@@ -188,12 +215,10 @@ export default function DataBoardDeviceDetail() {
           <Text style={styles.backText}>返回</Text>
         </TouchableOpacity>
         <Text style={styles.title} numberOfLines={1}>
-          {terminal?.name || params.areaName || '设备详情'}
+          {terminal?.name || params.areaName || "设备详情"}
         </Text>
         {terminal ? (
-          <View
-            style={[styles.statusPill, { borderColor: statusMeta.color }]}
-          >
+          <View style={[styles.statusPill, { borderColor: statusMeta.color }]}>
             <Text style={[styles.statusText, { color: statusMeta.color }]}>
               {statusMeta.label}
             </Text>
@@ -215,22 +240,22 @@ export default function DataBoardDeviceDetail() {
         >
           <View style={styles.card}>
             <Text style={styles.cardTitle}>基础信息</Text>
-            <InfoRow label="设备名称" value={terminal.name || '--'} />
-            <InfoRow label="设备编号" value={terminal.sn || '--'} />
+            {/* <InfoRow label="设备名称" value={terminal.name || "--"} /> */}
+            <InfoRow label="设备编号" value={terminal.sn || "--"} />
             <InfoRow
               label="在线状态"
-              value={terminal.online ? '在线' : '离线'}
-              tone={terminal.online ? '#43d98b' : '#98a4bd'}
+              value={terminal.online ? "在线" : "离线"}
+              tone={terminal.online ? "#43d98b" : "#98a4bd"}
             />
             <InfoRow
               label="控制状态"
-              value={terminal.open ? '开启' : '关闭'}
-              tone={terminal.open ? '#fad500' : '#98a4bd'}
+              value={terminal.open ? "开启" : "关闭"}
+              tone={terminal.open ? "#fad500" : "#98a4bd"}
             />
             <InfoRow
               label="运行状态"
-              value={terminal.runDescription || '--'}
-              tone={terminal.warn ? '#ff6b6b' : '#43d98b'}
+              value={terminal.runDescription || "--"}
+              tone={terminal.warn ? "#ff6b6b" : "#43d98b"}
             />
           </View>
 
@@ -262,35 +287,37 @@ export default function DataBoardDeviceDetail() {
             </View>
             <InfoRow
               label="三相电压"
-              value={formatPhaseText(terminal.phase3Voltage, 'V')}
+              value={<PhaseRow values={terminal.phase3Voltage} unit="V" />}
             />
             <InfoRow
               label="三相电流"
-              value={formatPhaseText(terminal.phase3Electricity, 'A')}
+              value={<PhaseRow values={terminal.phase3Electricity} unit="A" />}
             />
             <InfoRow
               label="有功功率"
-              value={formatPhaseText(terminal.phase3Power, 'W')}
+              value={<PhaseRow values={terminal.phase3Power} unit="W" />}
             />
             <InfoRow
               label="无功功率"
-              value={formatPhaseText(terminal.phase3ReactivePower, 'Var')}
+              value={
+                <PhaseRow values={terminal.phase3ReactivePower} unit="Var" />
+              }
             />
             <InfoRow
               label="功率因数"
-              value={formatPhaseText(terminal.phase3PowerFactor)}
+              value={<PhaseRow values={terminal.phase3PowerFactor} />}
             />
             <InfoRow
               label="设备温度"
-              value={formatMetric(rawData.temperature, '°C')}
+              value={formatMetric(rawData.temperature, "°C")}
             />
             <InfoRow
               label="电网频率"
-              value={formatMetric(rawData.Frequency ?? rawData.frequency, 'Hz')}
+              value={formatMetric(rawData.Frequency ?? rawData.frequency, "Hz")}
             />
             <InfoRow
               label="累计用电量"
-              value={formatMetric(rawData.total, 'kW·h')}
+              value={formatMetric(rawData.total, "kW·h")}
             />
             <InfoRow
               label="输出控制"
@@ -316,7 +343,7 @@ export default function DataBoardDeviceDetail() {
         visible={shutdownVisible}
         title="紧急关停"
         message={`确定要对${
-          terminal?.name || terminal?.sn || '该设备'
+          terminal?.name || terminal?.sn || "该设备"
         }发送紧急关停命令吗？`}
         onCancel={() => setShutdownVisible(false)}
         onConfirm={handleEmergencyShutdown}
@@ -328,30 +355,31 @@ export default function DataBoardDeviceDetail() {
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-    backgroundColor: '#02071c',
+    backgroundColor: "#02071c",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
     paddingBottom: 10,
   },
   backButton: {
     flexShrink: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   backText: {
-    color: '#dbe9ff',
+    color: "#dbe9ff",
     fontSize: 13,
+    lineHeight: 20,
   },
   title: {
     flex: 1,
     marginHorizontal: 10,
-    color: '#eaf2ff',
+    color: "#eaf2ff",
     fontSize: 16,
-    fontWeight: '700',
-    textAlign: 'center',
+    fontWeight: "700",
+    textAlign: "center",
   },
   statusPill: {
     flexShrink: 0,
@@ -359,11 +387,11 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(99,179,255,0.35)',
+    borderColor: "rgba(99,179,255,0.35)",
   },
   statusText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   container: {
     paddingHorizontal: 14,
@@ -373,114 +401,124 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(70,106,255,0.28)',
-    backgroundColor: 'rgba(14,28,62,0.68)',
+    borderColor: "rgba(70,106,255,0.28)",
+    backgroundColor: "rgba(14,28,62,0.68)",
   },
   cardHeadRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   cardTitle: {
     marginBottom: 8,
-    color: '#eaf2ff',
+    color: "#eaf2ff",
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   reportTime: {
     marginBottom: 8,
-    color: '#7f92b5',
+    color: "#7f92b5",
     fontSize: 11,
   },
   row: {
     minHeight: 32,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 16,
-    backgroundColor: 'rgba(70,106,255,0.16)',
+    backgroundColor: "rgba(70,106,255,0.16)",
   },
   rowLabel: {
     width: 74,
     flexShrink: 0,
     marginRight: 6,
-    color: '#adadad',
+    color: "#adadad",
     fontSize: 11,
   },
   rowValue: {
     flex: 1,
-    color: '#edf4ff',
+    color: "#edf4ff",
     fontSize: 12,
-    textAlign: 'right',
+    textAlign: "right",
   },
   rowNode: {
     flex: 1,
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
+  },
+  phaseRow: {
+    alignSelf: "stretch",
+    flexDirection: "row",
+    gap: 6,
+  },
+  phaseValue: {
+    flex: 1,
+    fontSize: 12,
+    textAlign: "right",
   },
   ballsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
     gap: 5,
   },
   ball: {
     width: 18,
     height: 18,
     borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   ballOn: {
-    backgroundColor: '#0a4bff',
+    backgroundColor: "#0a4bff",
   },
   ballOff: {
-    backgroundColor: '#8f939c',
+    backgroundColor: "#8f939c",
   },
   ballText: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 9,
   },
   actionRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
     marginTop: 12,
   },
   detectButton: {
     flex: 1,
     height: 38,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     borderRadius: 19,
-    backgroundColor: 'rgba(70,106,255,0.9)',
+    backgroundColor: "rgba(70,106,255,0.9)",
   },
   detectText: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   shutdownButton: {
     flex: 1,
     height: 38,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     borderRadius: 19,
-    backgroundColor: 'rgba(217,54,62,0.9)',
+    backgroundColor: "rgba(217,54,62,0.9)",
   },
   shutdownText: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   empty: {
     marginTop: 40,
-    color: '#7f92b5',
+    color: "#7f92b5",
     fontSize: 13,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

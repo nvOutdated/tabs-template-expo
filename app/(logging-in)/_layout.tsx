@@ -118,6 +118,7 @@ export default function AuthLayout(): JSX.Element {
       status: "pending",
       sn,
       deviceName,
+      deviceData: raw,
       data: {
         phase3Voltage: Array.isArray(raw.phase3Voltage)
           ? raw.phase3Voltage

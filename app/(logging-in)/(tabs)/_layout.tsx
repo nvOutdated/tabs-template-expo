@@ -196,9 +196,20 @@ export default function TabLoggingLayout() {
 
   const renderRunlogIcon = useCallback(
     ({ color, focused }: any) => (
+      <Ionicons
+        name={focused ? "list" : "list-outline"}
+        color={color}
+        size={focused ? iconSizes.focused : iconSizes.unfocused}
+      />
+    ),
+    [iconSizes.focused, iconSizes.unfocused],
+  );
+
+  const renderAlarmIcon = useCallback(
+    ({ color, focused }: any) => (
       <View>
         <Ionicons
-          name={focused ? "list" : "list-outline"}
+          name={focused ? "notifications" : "notifications-outline"}
           color={color}
           size={focused ? iconSizes.focused : iconSizes.unfocused}
         />
@@ -251,6 +262,13 @@ export default function TabLoggingLayout() {
           // title: "GIS",
           // tabBarIcon: renderGisIcon,
           href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="(alarm)"
+        options={{
+          title: "实时报警",
+          tabBarIcon: renderAlarmIcon,
         }}
       />
       <Tabs.Screen
