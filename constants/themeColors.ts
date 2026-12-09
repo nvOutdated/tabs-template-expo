@@ -49,4 +49,10 @@ export const themeColors = {
   }
 } as const;
 
-export type ThemeType = keyof typeof themeColors; 
+export type ThemeType = keyof typeof themeColors;
+
+/** 看板深色 / 浅色渐变背景 */
+export const boardGradient = {
+  dark: ["#0B2440", "#155E9E", "#1A3358"],
+  light: ["#EEF4FC", "#DDE9F8", "#EFF5FC"],
+} as const;

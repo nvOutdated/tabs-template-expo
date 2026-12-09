@@ -3,12 +3,10 @@ import AlarmLog from '@/components/runlog/LampRunLog/AlarmLog';
 import LampRunLog from '@/components/runlog/LampRunLog/LampRunLog';
 import OnOfflineLog from '@/components/runlog/LampRunLog/OnOfflineLog';
 import { useTheme } from '@/components/ui/theme/ThemeProvider';
+import { boardGradient } from '@/constants/themeColors';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
-/** 与首页看板一致的深色背景 */
-const DARK_BG = ['#0B2440', '#155E9E', '#1A3358'] as const;
 
 const LOG_TYPES = [
   { id: 'run', name: '运行日志' },
@@ -174,7 +172,7 @@ export default function LogScreen() {
   if (isDark) {
     return (
       <LinearGradient
-        colors={DARK_BG}
+        colors={boardGradient.dark}
         start={[0, 1]}
         end={[1, 0]}
         style={styles.container}

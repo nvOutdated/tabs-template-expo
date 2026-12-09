@@ -14,6 +14,7 @@ import {
 import { RemoveTipModal } from "@/components/public/publicModal/removeTipmodal";
 import { showMessageModal } from "@/components/ui/MessageGlobalModal";
 import { useTheme } from "@/components/ui/theme/ThemeProvider";
+import { boardGradient } from "@/constants/themeColors";
 import useLoadingStore from "@/store/loadingStore";
 import { useWebSocketStore } from "@/store/websocketStore";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -47,9 +48,6 @@ const LIGHT_STATUS_META: Record<DeviceStatus, { label: string; color: string }> 
     offline: { label: "离线", color: "#6b7a90" },
     fault: { label: "故障", color: "#d32020" },
   };
-
-const DARK_BG = ["#0B2440", "#155E9E", "#1A3358"] as const;
-const LIGHT_BG = ["#EEF4FC", "#DDE9F8", "#EFF5FC"] as const;
 
 function InfoRow({
   label,
@@ -251,7 +249,7 @@ export default function DataBoardDeviceDetail() {
   return (
     <LinearGradient
       style={[styles.gradient]}
-      colors={isDark ? DARK_BG : LIGHT_BG}
+      colors={isDark ? boardGradient.dark : boardGradient.light}
       start={[0, 1]}
       end={[1, 0]}
     >

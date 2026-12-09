@@ -3,12 +3,10 @@ import {
   useCurrentTheme,
   useTheme,
 } from '@/components/ui/theme/ThemeProvider';
+import { boardGradient } from '@/constants/themeColors';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-/** 与首页看板一致的深色背景 */
-const DARK_BG = ['#0B2440', '#155E9E', '#1A3358'] as const;
 
 export default function RealtimeAlarmScreen() {
   const currentTheme = useCurrentTheme();
@@ -19,7 +17,7 @@ export default function RealtimeAlarmScreen() {
   if (isDark) {
     return (
       <LinearGradient
-        colors={DARK_BG}
+        colors={boardGradient.dark}
         start={[0, 1]}
         end={[1, 0]}
         style={{ flex: 1 }}

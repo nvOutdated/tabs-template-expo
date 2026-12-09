@@ -18,6 +18,7 @@ import {
 import { useCustomToast } from "@/components/public/UIComponents/ToastComponent";
 import { getCurrentBaseUrl, useGlobalStore } from "@/store/globalStateStore";
 import { getServerHttpUrl } from "@/constants/defaultConfig";
+import { boardGradient } from "@/constants/themeColors";
 import { getUserInfo, saveToken, saveUserInfo } from "@/utils/useStorageState";
 import { router } from "expo-router";
 import { md5 } from "js-md5";
@@ -174,7 +175,7 @@ export default function LoginIndex() {
             paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
           },
         ]}
-        colors={["#0B2440", "#155E9E", "#1A3358"]}
+        colors={boardGradient.dark}
         start={[0, 1]}
         end={[1, 0]}
       >

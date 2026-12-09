@@ -79,7 +79,7 @@ export default function ChangeIp() {
   // 本地已保存的服务器配置（用于迁移旧数据）
   const savedServer = useMemo(
     () => resolveServer(currentAddress[1]),
-    [currentAddress[1]],
+    [currentAddress],
   );
   const currentServer = storeCurrentServer || savedServer;
 
@@ -127,7 +127,7 @@ export default function ChangeIp() {
     return () => {
       active = false;
     };
-  }, [currentAddress[0], savedServer]);
+  }, [currentAddress, savedServer]);
 
   // 选中服务器并持久化（仅记录，不跳转）
   const applyServer = async (server: ServerAddress) => {
@@ -368,7 +368,9 @@ export default function ChangeIp() {
           >
             <View className="bg-white rounded-xl p-5">
               <Text className="text-lg font-bold mb-4">
-                {editingIndex === null ? "新增自定义服务器" : "编辑自定义服务器"}
+                {editingIndex === null
+                  ? "新增自定义服务器"
+                  : "编辑自定义服务器"}
               </Text>
 
               <View className="flex-row items-center mb-3">

@@ -15,6 +15,7 @@ import {
   toTerminalPatch,
 } from "@/components/dataBoard/utils";
 import { useWebSocketStore } from "@/store/websocketStore";
+import { boardGradient } from "@/constants/themeColors";
 import { useTheme } from "@/components/ui/theme/ThemeProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,9 +34,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 type StatusFilter = "all" | "on" | "online" | "offline" | "fault";
-
-const DARK_BG = ["#0B2440", "#155E9E", "#1A3358"] as const;
-const LIGHT_BG = ["#EEF4FC", "#DDE9F8", "#EFF5FC"] as const;
 
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: "all", label: "全部" },
@@ -171,7 +169,7 @@ export default function DataBoardDevicesModal() {
 
   return (
     <LinearGradient
-      colors={isDark ? DARK_BG : LIGHT_BG}
+      colors={isDark ? boardGradient.dark : boardGradient.light}
       start={[0, 1]}
       end={[1, 0]}
       style={styles.background}

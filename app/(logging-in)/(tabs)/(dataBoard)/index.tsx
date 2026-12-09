@@ -13,6 +13,7 @@ import {
   getAreaTitle,
 } from "@/components/dataBoard/utils";
 import { useTheme } from "@/components/ui/theme/ThemeProvider";
+import { boardGradient } from "@/constants/themeColors";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -28,9 +29,6 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 /** 底部 tabBar 高度，避免内容被遮挡 */
 const TAB_BAR_HEIGHT = 50;
-/** 首页深色 / 浅色渐变背景 */
-const DARK_BG = ["#0B2440", "#155E9E", "#1A3358"] as const;
-const LIGHT_BG = ["#EEF4FC", "#DDE9F8", "#EFF5FC"] as const;
 
 export default function Dashboard() {
   const insets = useSafeAreaInsets();
@@ -85,7 +83,7 @@ export default function Dashboard() {
         //   paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
         // },
       ]}
-      colors={isDark ? DARK_BG : LIGHT_BG}
+      colors={isDark ? boardGradient.dark : boardGradient.light}
       start={[0, 1]}
       end={[1, 0]}
     >
@@ -103,13 +101,6 @@ export default function Dashboard() {
           },
         ]}
       >
-        {/*  <View style={styles.header}>
-          <Image source={logo} style={styles.logo} resizeMode="contain" />
-          <Text style={styles.clock}>
-            {formatClock(now)} {WEEK_TEXT[now.getDay()]}
-          </Text>
-        </View> */}
-
         <FlatList
           data={areas}
           keyExtractor={(item) => String(item.id)}
@@ -201,23 +192,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 14,
-  },
-  header: {
-    height: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  logo: {
-    width: 200,
-    height: 40,
-  },
-  clock: {
-    flexShrink: 0,
-    marginLeft: 8,
-    color: "#cfe0ff",
-    fontSize: 12,
-    fontWeight: "600",
   },
   listContent: {
     paddingBottom: 16,

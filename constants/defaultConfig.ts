@@ -14,8 +14,20 @@ export interface ServerAddress {
 
 // 固定服务器地址（仅保留 180、197），自定义地址在“切换服务器”页面自行设置
 export const SERVER_ADDRESSES: ServerAddress[] = [
-  { name: "本地180", ip: "192.168.1.180", httpPort: "48099", wsPort: "38400", filePort: "48095" },
-  { name: "本地197", ip: "192.168.1.197", httpPort: "38099", wsPort: "38400", filePort: "38095" }
+  {
+    name: "本地180",
+    ip: "192.168.1.180",
+    httpPort: "48099",
+    wsPort: "38400",
+    filePort: "48095",
+  },
+  {
+    name: "本地197",
+    ip: "192.168.1.197",
+    httpPort: "38099",
+    wsPort: "38400",
+    filePort: "38095",
+  },
 ];
 
 // 默认服务器（未保存过地址时使用）
@@ -52,16 +64,18 @@ export const resolveServer = (raw: string | null): ServerAddress => {
           httpPort: String(parsed.httpPort ?? DEFAULT_PORTS.httpPort),
           wsPort: String(parsed.wsPort ?? DEFAULT_PORTS.wsPort),
           filePort: String(parsed.filePort ?? DEFAULT_PORTS.filePort),
-          httpUrl: typeof parsed.httpUrl === "string" ? parsed.httpUrl : undefined,
+          httpUrl:
+            typeof parsed.httpUrl === "string" ? parsed.httpUrl : undefined,
           wsUrl: typeof parsed.wsUrl === "string" ? parsed.wsUrl : undefined,
-          fileUrl: typeof parsed.fileUrl === "string" ? parsed.fileUrl : undefined,
+          fileUrl:
+            typeof parsed.fileUrl === "string" ? parsed.fileUrl : undefined,
         };
       }
     } catch (e) {
       console.log("解析服务器地址失败:", e);
     }
   }
-  return SERVER_ADDRESSES.find(s => s.name === raw) || DEFAULT_SERVER;
+  return SERVER_ADDRESSES.find((s) => s.name === raw) || DEFAULT_SERVER;
 };
 
 // 读取当前保存的服务器配置（下次进入 APP 按最新保存的地址访问）
@@ -88,16 +102,3 @@ export const getFileUrl = async (): Promise<string> => {
   const server = await getAccessServer();
   return getServerFileUrl(server);
 };
-
-
-// 为了向后兼容，保留这些常量，但标记为已废弃
-/** @deprecated 请使用 getBaseUrl() 替代 */
-export const DEFAULT_BASE_URL: string = `http://${SERVER_ADDRESSES[0].ip}:${SERVER_ADDRESSES[0].httpPort}`;
-
-/** @deprecated 请使用 getBaseWs() 替代 */
-export const DEFAULT_BASE_WS: string = `ws://${SERVER_ADDRESSES[0].ip}:${SERVER_ADDRESSES[0].wsPort}`;
-
-export const DEFAULT_FILE_URL:string = `http://${SERVER_ADDRESSES[0].ip}:${SERVER_ADDRESSES[0].filePort}`
-
-//http://192.168.1.197:38099  本地197
-//http://192.168.1.180:48099 本地180

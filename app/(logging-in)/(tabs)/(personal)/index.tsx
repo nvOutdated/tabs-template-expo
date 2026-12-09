@@ -1,4 +1,5 @@
 import { useCurrentTheme, useTheme } from "@/components/ui/theme/ThemeProvider";
+import { boardGradient } from "@/constants/themeColors";
 import { getUserInfo, saveToken } from "@/utils/useStorageState";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -21,9 +22,6 @@ const themes: { name: Theme; label: string; color: string }[] = [
   { name: "light", label: "浅色", color: "#ffffff" },
   { name: "dark", label: "深色", color: "#10243f" },
 ];
-
-/** 与首页看板一致的深色背景 */
-const DARK_BG = ["#0B2440", "#155E9E", "#1A3358"] as const;
 
 export default function PersonIndex() {
   const [userInfo, setUserInfo] = useState<string>("");
@@ -133,7 +131,7 @@ export default function PersonIndex() {
   if (isDark) {
     return (
       <LinearGradient
-        colors={DARK_BG}
+        colors={boardGradient.dark}
         start={[0, 1]}
         end={[1, 0]}
         style={styles.container}

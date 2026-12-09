@@ -3,14 +3,12 @@ import {
   useCurrentTheme,
   useTheme,
 } from "@/components/ui/theme/ThemeProvider";
+import { boardGradient } from "@/constants/themeColors";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 // 路灯日志已隐藏，保留文件以便后续恢复
 // import LogScreen from "./lampLog";
-
-/** 与首页看板一致的深色背景 */
-const DARK_BG = ["#0B2440", "#155E9E", "#1A3358"] as const;
 
 // 实时报警已独立为底部 tab，这里仅保留配电箱日志
 export default function TabRunLogLayout() {
@@ -22,7 +20,7 @@ export default function TabRunLogLayout() {
   if (isDark) {
     return (
       <LinearGradient
-        colors={DARK_BG}
+        colors={boardGradient.dark}
         start={[0, 1]}
         end={[1, 0]}
         style={{ flex: 1 }}

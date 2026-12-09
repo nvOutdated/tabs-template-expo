@@ -1,7 +1,7 @@
 import { useCustomToast } from "@/components/public/UIComponents/ToastComponent";
 import { useAuth } from "@/hooks/useAuth";
 import { useAreaStore } from "@/store/areaStore";
-import { useEboxStore } from "@/store/eboxStore";
+// import { useEboxStore } from "@/store/eboxStore";
 import { useRunLogStore } from "@/store/runlogStore";
 // 路灯相关监听已隐藏，如需恢复请取消下方注释
 // import { DEVICE_STATUS } from "@/store/eboxStore";
@@ -15,16 +15,16 @@ import {
 import { getToken } from "@/utils/useStorageState";
 import * as Notifications from "expo-notifications";
 import { Redirect, Stack, useRouter } from "expo-router";
-import React, { JSX, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export default function AuthLayout(): JSX.Element {
+export default function AuthLayout() {
   const { init, disconnect, isConnected, WS_ElectricDevice_Data } =
     useWebSocketStore();
   const { showError } = useCustomToast();
   const { isLoggedIn, isLoading, error } = useAuth();
-  const { initializeEboxTree } = useEboxStore();
+  // const { initializeEboxTree } = useEboxStore();
   // 路灯设备初始化已隐藏
   // const { initializeSmartLightTree } = useSmartLightStore();
   const { fetchAreaList } = useAreaStore();
@@ -186,7 +186,7 @@ export default function AuthLayout(): JSX.Element {
         const token = await getToken();
         if (token && token !== "tokenKey" && !isConnected) {
           init();
-          initializeEboxTree();
+          // initializeEboxTree();
           // 路灯设备数据初始化已隐藏
           // initializeSmartLightTree();
           fetchAreaList();
@@ -207,7 +207,7 @@ export default function AuthLayout(): JSX.Element {
         disconnect();
       }
     };
-  }, [isLoggedIn, isConnected, init, disconnect]);
+  }, [isLoggedIn, isConnected, init, disconnect, fetchAreaList]);
 
   // Show loading indicator while checking authentication status
   if (isLoading) {
